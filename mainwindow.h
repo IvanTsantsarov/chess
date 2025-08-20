@@ -22,6 +22,7 @@ class MainWindow : public QMainWindow
 
     ChessView* mChessView = nullptr;
     ChessBoard* mBoard = nullptr;
+    void updateSize();
 
 public:
     MainWindow(QWidget *parent = nullptr);
@@ -29,6 +30,8 @@ public:
 protected:
     void resizeEvent(QResizeEvent* event);
 
+    bool event(QEvent *event);
+    void showEvent(QShowEvent *event);
 private:
     Ui::MainWindow *ui;
 };

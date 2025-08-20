@@ -5,6 +5,12 @@
 #include "chessboard.h"
 #include "ui_mainwindow.h"
 
+void MainWindow::updateSize()
+{
+    QSize sz = mChessView->rect().size() * 0.99;
+    mBoard->resize(sz.width() < sz.height() ? sz.width() : sz.height() );
+}
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -25,8 +31,24 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
+bool MainWindow::event(QEvent *event)
+{
+    int returnValue = QWidget::event(event);
+
+    if (event->type() == QEvent::Polish)
+    {
+        return true;
+    }
+
+    return returnValue;
+}
+
+void MainWindow::showEvent(QShowEvent *event)
+{
+    updateSize();
+}
+
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
-    QSize sz = mChessView->rect().size() * 0.99;
-    mBoard->resize(sz.width() < sz.height() ? sz.width() : sz.height() );
+    updateSize();
 }
