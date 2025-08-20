@@ -10,17 +10,32 @@ CONFIG += c++17
 
 SOURCES += \
     chessboard.cpp \
+    chesselement.cpp \
     chessfigure.cpp \
     chesssquare.cpp \
     chessview.cpp \
+    figurebishop.cpp \
+    figureking.cpp \
+    figureknight.cpp \
+    figurepawn.cpp \
+    figurequeen.cpp \
+    figurerook.cpp \
     main.cpp \
     mainwindow.cpp
 
 HEADERS += \
     chessboard.h \
+    chessdefines.h \
+    chesselement.h \
     chessfigure.h \
     chesssquare.h \
     chessview.h \
+    figurebishop.h \
+    figureking.h \
+    figureknight.h \
+    figurepawn.h \
+    figurequeen.h \
+    figurerook.h \
     mainwindow.h
 
 FORMS += \

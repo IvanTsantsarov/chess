@@ -1,4 +1,5 @@
 #include <QResizeEvent>
+#include <QFontDatabase>
 
 #include "mainwindow.h"
 #include "chessview.h"
@@ -17,12 +18,20 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
+    // QFont f("DejaVu Sans", 10, QFont::Normal);
 
     mBoard = new ChessBoard(this, QColor(50, 111, 168));
     mChessView = new ChessView(mBoard, this);
     mChessView->setLayout(ui->layoutBoard);
     ui->layoutBoard->addWidget(mChessView);
     mChessView->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+
+    QStringList fonts = QFontDatabase::families();
+    foreach( QString fontName, fonts) {
+        ui->comboFont->addItem(fontName );
+    }
+
+    ui->comboFont->setCurrentText("DejaVu Sans");
 }
 
 MainWindow::~MainWindow()
@@ -52,3 +61,10 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 {
     updateSize();
 }
+
+void MainWindow::on_comboFont_currentTextChanged(const QString &fontName)
+{
+    QFont fnt(fontName);
+    mBoard->setFont(fnt);
+}
+

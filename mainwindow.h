@@ -32,6 +32,9 @@ protected:
 
     bool event(QEvent *event);
     void showEvent(QShowEvent *event);
+private slots:
+    void on_comboFont_currentTextChanged(const QString &fontName);
+
 private:
     Ui::MainWindow *ui;
 };

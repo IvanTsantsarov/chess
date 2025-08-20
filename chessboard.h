@@ -7,20 +7,13 @@
 class ChessSquare;
 class ChessFigure;
 
-#define CHESS_SIDE_SQUARES 8
-
-#define CHESS_FIGURES_TEAMS 2
-#define CHESS_FIGURES_TEAM_COUNT (CHESS_SIDE_SQUARES * 2)
-#define CHESS_FIGURES_COUNT (CHESS_FIGURES_TEAM_COUNT * CHESS_FIGURES_TEAMS)
-
-
 class ChessBoard : public QGraphicsScene
 {
     QVector<QVector<ChessSquare*>> mSquares;
-    QMap<QString, ChessSquare*> mSquaresAbr;
+    QMap<QString, ChessSquare*> mSquaresAbbr;
 
     QVector<QVector<ChessFigure*>> mFigures;
-    QMap<QString, ChessFigure*> mFiguresAbr;
+    QMap<QString, ChessFigure*> mFiguresAbbr;
 
     QBrush mBrushW = QBrush(Qt::white);
     QBrush mBrushB = QBrush(Qt::black);
@@ -29,9 +22,13 @@ class ChessBoard : public QGraphicsScene
 
 public:
     explicit ChessBoard(QObject *parent, QColor blackColor = Qt::black);
+    void setFont(const QFont &fnt);
     void resize(int sideSize);
     void settleFigure(const QString& figureAbr, const QString& squareAbr);
     void settleBoard();
+
+    ChessSquare* squareByIndex(int x, int y);
+    ChessSquare* squareByAbbr(const QString& abbr);
 };
 
 #endif // CHESSBOARD_H

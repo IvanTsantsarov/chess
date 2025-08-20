@@ -3,62 +3,101 @@
 
 #include "chessfigure.h"
 #include "chesssquare.h"
+#include "chessboard.h"
 
-ChessFigure::ChessFigure(Type t, bool isW , int i) :
-    mType(t), mIsWhite(isW), mIndex(i)
+#define WHITE_KING_UNICODE 0x2654
+
+void ChessFigure::availablePositionsIncremental(ChessPositions &positions, int dx, int dy)
 {
-    QString code = 0;
+    int x = square()->x() + dx;
+    int y = square()->y() + dy;
+    ChessSquare* s = mBoard->squareByIndex(x, y);
 
-    switch (mType) {
-    case Type::King: code = isW ? QChar(0x2654) : QChar(0x265A); break;
-    case Type::Queen: code = isW ? QChar(0x2655) : QChar(0x265B); break;
-    case Type::Rook: code = isW ? QChar(0x2656) : QChar(0x265C); break;
-    case Type::Bishop: code = isW ? QChar(0x2657) : QChar(0x265D); break;
-    case Type::Knight: code = isW ? QChar(0x2658) : QChar(0x265E); break;
-    case Type::Pawn: code = isW ? QChar(0x2659) : QChar(0x265F); break;
+    while(s) {
+
+        if( s->isEmpty() ) {
+            positions.append(s);
+
+        }else {
+            if( s->figure()->isEnemy(this) ) {
+                positions.append(s);
+            }
+            break;
+        }
+
+        x += dx;
+        y += dy;
+        s = mBoard->squareByIndex(x, y);
+    }
+}
+
+void ChessFigure::availableDiagonals(ChessPositions &positions)
+{
+    availablePositionsIncremental(positions, -1, -1);
+    availablePositionsIncremental(positions, -1, +1);
+    availablePositionsIncremental(positions, +1, +1);
+    availablePositionsIncremental(positions, +1, -1);
+}
+
+void ChessFigure::availableStraights(ChessPositions &positions)
+{
+    availablePositionsIncremental(positions, -1, 0);
+    availablePositionsIncremental(positions, +1, 0);
+    availablePositionsIncremental(positions, 0, +1);
+    availablePositionsIncremental(positions, 0, -1);
+}
+
+ChessFigure::ChessFigure(ChessBoard* b, Type t, bool isW , int i) :
+    ChessElement(b), mType(t), mIndex(i)
+{
+    mIsWhite = isW;
+    int code = WHITE_KING_UNICODE + static_cast<int>(t);
+    if( !mIsWhite ) {
+        code += FIGURE_TYPES_COUNT;
     }
 
-    mItem = new QGraphicsSimpleTextItem(code);
+    mText1 = new QGraphicsSimpleTextItem(QChar(code));
+
+    QChar color = mIsWhite ? 'W' : 'B';
+
+    switch (mType) {
+    case Type::King: mAbbr = QString( "%1%2" ).arg(color).arg('K'); break;
+    case Type::Queen: mAbbr = QString( "%1%2" ).arg(color).arg('Q');  break;
+    case Type::Rook: mAbbr = QString( "%1%2%3" ) .arg(color).arg('R').arg(mIndex); break;
+    case Type::Bishop: mAbbr = QString( "%1%2%3" ) .arg(color).arg('B').arg(mIndex); break;
+    case Type::Knight: mAbbr = QString( "%1%2%3" ) .arg(color).arg('K').arg(mIndex); break;
+    case Type::Pawn: mAbbr = QString( "%1%2%3" ) .arg(color).arg('P').arg(mIndex); break;
+    }
+
+
+    // Make it draggable
+    mText1->setFlag(QGraphicsItem::ItemIsMovable, true);
+
+    // Optional: allow selection with mouse
+    mText1->setFlag(QGraphicsItem::ItemIsSelectable, true);
 }
 
 void ChessFigure::settle(ChessSquare *s)
 {
     mSquare = s;
     s->setFigure(this);
-    resize();
+    update();
 }
 
-QString ChessFigure::abr()
+void ChessFigure::setFont(const QFont &fnt)
 {
-    QChar code;
-    QChar color = mIsWhite ? 'W' : 'B';
-
-    switch (mType) {
-    case Type::King: return QString( "%1%2" ).arg(color).arg('K');
-    case Type::Queen: return QString( "%1%2" ).arg(color).arg('Q');
-    case Type::Rook: code = 'R'; break;
-    case Type::Bishop: code = 'B'; break;
-    case Type::Knight: code = code = 'K'; break;
-    case Type::Pawn: code = code = 'P'; break;
-    }
-
-    return QString( "%1%2%3" ) .arg(color).arg(code).arg(mIndex);
+    ChessElement::setFont(fnt);
+    update();
 }
 
-void ChessFigure::resize()
+void ChessFigure::update()
 {
-    //QFont f("Times", 10, QFont::Bold);
-    //QFont f("Helvetica [Cronyx]", 12);
-    //setFont(f);
-    QFont f("DejaVu Sans", 10, QFont::Normal);
-
-    //QFont f = mItem->font();
-
     if( mSquare ) {
         QRectF r = mSquare->rect();
         float h = r.height();
-        f.setPixelSize(h);
-        mItem->setFont( f );
-        mItem->setPos(r.topLeft());
+        mFont.setPixelSize(h);
+        mText1->setFont( mFont );
+        mText1->setPos(r.topLeft());
     }
 }
+

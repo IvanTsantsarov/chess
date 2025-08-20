@@ -4,32 +4,53 @@
 #include <QString>
 #include <QRectF>
 
-class QGraphicsRectItem;
+#include "chesselement.h"
+#include "chessdefines.h"
 
+class QGraphicsScene;
+class QGraphicsRectItem;
 class ChessFigure;
 
-class ChessSquare {
+class ChessSquare : public ChessElement
+{
     int mX = 0, mY = 0;
     QGraphicsRectItem* mItem = nullptr;
-    const bool mIsWhite;
     ChessFigure* mFigure = nullptr;
-
+    QChar mAbbrH, mAbbrV;
 
 public:
-    ChessSquare(int x, int y, QGraphicsRectItem* item);
+    void update() { };
+
+    inline QChar abbrH(){ return mAbbrH; }
+    inline QChar abbrV(){ return mAbbrV; }
+
+    ChessSquare( ChessBoard *b, int x, int y);
+
     inline int x(){ return mX; }
     inline int y(){ return mY; }
     inline int xc(){ return mX + 'a'; }
     inline int xcc(){ return mX + 'A'; }
     inline int yc(){ return mY + '1'; }
-    inline bool isWhite(){ return mIsWhite; }
     inline bool isBlack(){ return !mIsWhite; }
     void resize(int x, int y, int sz);
     inline ChessFigure* figure(){ return mFigure; }
     inline bool isEmpty() { return nullptr == mFigure; }
     void setFigure(ChessFigure* f){ mFigure = f; }
-    QString abr();
+    inline QGraphicsRectItem* item(){ return mItem; }
+
     QRectF rect();
+
+    ChessSquare* up();
+    ChessSquare* down();
+    ChessSquare* left();
+    ChessSquare* right();
+    ChessSquare* uleft();
+    ChessSquare* uright();
+    ChessSquare* dleft();
+    ChessSquare* dright();
+
+    bool attackable(ChessFigure* byFigure);
+    bool available(ChessFigure *forFigure);
 };
 
 #endif // CHESSSQUARE_H

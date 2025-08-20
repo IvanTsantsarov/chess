@@ -1,13 +1,19 @@
 #include <QGraphicsRectItem>
 
+#include "chessdefines.h"
 #include "chessboard.h"
 #include "chesssquare.h"
-#include "chessfigure.h"
+
+#include "figurequeen.h"
+#include "figureking.h"
+#include "figurerook.h"
+#include "figurebishop.h"
+#include "figureknight.h"
+#include "figurepawn.h"
 
 ChessBoard::ChessBoard(QObject *parent, QColor blackColor)
     : QGraphicsScene{parent}
 {
-
     setBackgroundBrush(QBrush(QColor(168, 93, 50)));
 
     mBrushB = QBrush(blackColor);
@@ -18,22 +24,21 @@ ChessBoard::ChessBoard(QObject *parent, QColor blackColor)
     for( auto y = 0; y < CHESS_SIDE_SQUARES; y ++) {
         mSquares[y] = QVector<ChessSquare*>(CHESS_SIDE_SQUARES);
         for( auto x = 0; x < CHESS_SIDE_SQUARES; x ++) {
-            QGraphicsRectItem* item = new QGraphicsRectItem();
-            addItem(item);
 
-            ChessSquare* square = new ChessSquare(x, y, item);
+            ChessSquare* square = new ChessSquare( this, x, y );
             mSquares[y][x] = square;
 
             bool isWhite = square->isWhite();
-            item->setBrush( isWhite ?  mBrushW : mBrushB );
-            item->setPen( isWhite ?  mPenW : mPenB );
+            square->item()->setBrush( isWhite ?  mBrushW : mBrushB );
+            square->item()->setPen( isWhite ?  mPenW : mPenB );
         }
     }
 
     for( auto y = 0; y < CHESS_SIDE_SQUARES; y ++) {
         for( auto x = 0; x < CHESS_SIDE_SQUARES; x ++) {
             ChessSquare* square = mSquares[y][x];
-            mSquaresAbr[square->abr()] = square;
+            QString abbr = square->abbr();
+            mSquaresAbbr[abbr] = square;
         }
     }
 
@@ -46,25 +51,25 @@ ChessBoard::ChessBoard(QObject *parent, QColor blackColor)
 
         // Create pawns
         for( auto fi = 0; fi < CHESS_SIDE_SQUARES; fi ++ ) {
-            ChessFigure* figure = new ChessFigure(ChessFigure::Type::Pawn, isWhite, fi);
+            ChessFigure* figure = new FigurePawn(this, isWhite, fi);
             row[fi] = figure;
-            addItem(figure->item());
+            addItem(figure->text());
         }
 
         // Create others
-        row[CHESS_SIDE_SQUARES + 0] = new ChessFigure(ChessFigure::Type::Rook, isWhite, 0);
-        row[CHESS_SIDE_SQUARES + 1] = new ChessFigure(ChessFigure::Type::Rook, isWhite, 1);
-        row[CHESS_SIDE_SQUARES + 2] = new ChessFigure(ChessFigure::Type::Knight, isWhite, 0);
-        row[CHESS_SIDE_SQUARES + 3] = new ChessFigure(ChessFigure::Type::Knight, isWhite, 1);
-        row[CHESS_SIDE_SQUARES + 4] = new ChessFigure(ChessFigure::Type::Bishop, isWhite, 0);
-        row[CHESS_SIDE_SQUARES + 5] = new ChessFigure(ChessFigure::Type::Bishop, isWhite, 1);
-        row[CHESS_SIDE_SQUARES + 6] = new ChessFigure(ChessFigure::Type::Queen, isWhite);
-        row[CHESS_SIDE_SQUARES + 7] = new ChessFigure(ChessFigure::Type::King, isWhite);
+        row[CHESS_SIDE_SQUARES + 0] = new FigureRook(this, isWhite, 0);
+        row[CHESS_SIDE_SQUARES + 1] = new FigureRook(this, isWhite, 1);
+        row[CHESS_SIDE_SQUARES + 2] = new FigureKnight(this, isWhite, 0);
+        row[CHESS_SIDE_SQUARES + 3] = new FigureKnight(this, isWhite, 1);
+        row[CHESS_SIDE_SQUARES + 4] = new FigureBishop(this, isWhite, 0);
+        row[CHESS_SIDE_SQUARES + 5] = new FigureBishop(this, isWhite, 1);
+        row[CHESS_SIDE_SQUARES + 6] = new FigureQueen(this, isWhite);
+        row[CHESS_SIDE_SQUARES + 7] = new FigureKing(this, isWhite);
 
         // Add them to the scene
         for( auto fi = 0; fi < CHESS_SIDE_SQUARES; fi ++ ) {
             ChessFigure* figure = row[CHESS_SIDE_SQUARES + fi];
-            addItem(figure->item());
+            addItem(figure->text());
         }
 
     }
@@ -73,11 +78,30 @@ ChessBoard::ChessBoard(QObject *parent, QColor blackColor)
     for( auto ti = 0; ti < CHESS_FIGURES_TEAMS; ti ++ ) {
         for( auto fi = 0; fi < CHESS_FIGURES_TEAM_COUNT; fi ++ ) {
             ChessFigure* figure = mFigures[ti][fi];
-            mFiguresAbr[figure->abr()] = figure;
+            mFiguresAbbr[figure->abbr()] = figure;
         }
     }
 
     settleBoard();
+}
+
+void ChessBoard::setFont(const QFont &fnt)
+{
+    // Save map with abbriviations
+    for( auto ti = 0; ti < CHESS_FIGURES_TEAMS; ti ++ ) {
+        for( auto fi = 0; fi < CHESS_FIGURES_TEAM_COUNT; fi ++ ) {
+            ChessFigure* figure = mFigures[ti][fi];
+            figure->setFont(fnt);
+        }
+    }
+
+    for( auto y = 0; y < CHESS_SIDE_SQUARES; y ++) {
+        for( auto x = 0; x < CHESS_SIDE_SQUARES; x ++) {
+            ChessSquare* square = mSquares[y][x];
+            square->setFont(fnt);
+        }
+    }
+
 }
 
 void ChessBoard::resize(int sideSize)
@@ -95,7 +119,7 @@ void ChessBoard::resize(int sideSize)
     for( auto ti = 0; ti < CHESS_FIGURES_TEAMS; ti ++ ) {
         for( auto fi = 0; fi < CHESS_FIGURES_TEAM_COUNT; fi ++ ) {
             ChessFigure* figure = mFigures[ti][fi];
-            figure->resize();
+            figure->update();
         }
     }
 }
@@ -103,8 +127,8 @@ void ChessBoard::resize(int sideSize)
 
 void ChessBoard::settleFigure(const QString& figureAbr, const QString& squareAbr)
 {
-    ChessFigure* f = mFiguresAbr[figureAbr];
-    ChessSquare* s = mSquaresAbr[squareAbr];
+    ChessFigure* f = mFiguresAbbr[figureAbr];
+    ChessSquare* s = mSquaresAbbr[squareAbr];
     f->settle(s);
 }
 
@@ -145,4 +169,26 @@ void ChessBoard::settleBoard()
     settleFigure("BB1", "F8");
     settleFigure("BK1", "G8");
     settleFigure("BR1", "H8");
+}
+
+ChessSquare *ChessBoard::squareByIndex(int x, int y)
+{
+    if( x < 0 || x >= CHESS_SIDE_SQUARES ) {
+        return nullptr;
+    }
+
+    if( y < 0 || y >= CHESS_SIDE_SQUARES ) {
+        return nullptr;
+    }
+
+    return mSquares[y][x];
+}
+
+ChessSquare *ChessBoard::squareByAbbr(const QString &abbr)
+{
+    if( !mSquaresAbbr.contains(abbr)) {
+        return nullptr;
+    }
+
+    return mSquaresAbbr[abbr];
 }
