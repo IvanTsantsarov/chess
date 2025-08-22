@@ -21,8 +21,7 @@ void DraggableRect::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) {
 DraggableRect::DraggableRect(const QString &txt) : QGraphicsSimpleTextItem(txt) {
     setFlag(QGraphicsItem::ItemIsMovable);
 
-    // Make it draggable
-    setFlag(QGraphicsItem::ItemIsMovable, true);
+    enablePicking(true);
 
     // Optional: allow selection with mouse (eith dashed line)
     //setFlag(QGraphicsItem::ItemIsSelectable, false);
@@ -35,4 +34,10 @@ DraggableRect::DraggableRect(const QString &txt) : QGraphicsSimpleTextItem(txt) 
 QPointF DraggableRect::center()
 {
     return boundingRect().center();
+}
+
+void DraggableRect::enablePicking(bool is)
+{
+    // Make it draggable
+    setFlag(QGraphicsItem::ItemIsMovable, is);
 }

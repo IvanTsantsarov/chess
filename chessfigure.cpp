@@ -152,7 +152,7 @@ ChessSquare *ChessFigure::randomAvailablePosition()
         return nullptr;
     }
 
-    int index = mAvailablePositions.count() * rand() / RAND_MAX;
+    int index = (mAvailablePositions.count()-1) * rand() / RAND_MAX;
     return mAvailablePositions[index];
 }
 

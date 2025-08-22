@@ -18,6 +18,8 @@ public:
     QPointF pos() const { return QGraphicsSimpleTextItem::pos(); }
     void setPos(const QPointF &p) { QGraphicsSimpleTextItem::setPos(p); }
 
+    void enablePicking(bool is);
+
 signals:
     void dragStarted(DraggableRect* obj, QPointF pos);
     void dragMoving(DraggableRect* obj, QPointF pos);

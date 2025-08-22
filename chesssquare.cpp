@@ -35,7 +35,7 @@ ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
     }
 
     mStatus = new QGraphicsSimpleTextItem();
-    mStatus->setBrush(isWhite() ? mBoard->blackColor() : mBoard->whiteColor() );
+    mStatus->setBrush( isWhite() ? mBoard->blackColor() : mBoard->whiteColor() );
     mStatus->setZValue(Z_STATUS);
     // mStatus->setPen(isWhite() ? QPen(Qt::black) : QPen(Qt::white) );
     mBoard->addItem(mStatus);
@@ -136,7 +136,6 @@ void ChessSquare::setStatusFigure()
         }else {
             setStatusForbidden();
         }
-        mStatus->setZValue(Z_BOTTOM);
     }
 }
 

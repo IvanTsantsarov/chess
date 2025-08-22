@@ -8,11 +8,13 @@
 class ChessSquare;
 class ChessFigure;
 class DraggableRect;
+class MainWindow;
 
 class ChessBoard : public QGraphicsScene
 {
     typedef struct MoveStruct {
         QString figure, square;
+        MoveStruct() {};
         MoveStruct(ChessFigure* f, ChessSquare* toSquare);
     }Move;
 
@@ -25,7 +27,8 @@ class ChessBoard : public QGraphicsScene
     typedef enum ModeEnum {
         Free = 0,
         Game  = 1,
-        Sim = 2
+        Sim = 2,
+        Replay = 3,
     }Mode;
 
     Mode mMode = Mode::Free;
@@ -49,7 +52,14 @@ class ChessBoard : public QGraphicsScene
 
     void updateAvailableSquaresStatus();
 
+    MainWindow* mw();
 
+    bool mIsWaitPlayerToMove = false;
+    bool mIsWaitComputerMove = false;
+    MoveStruct mComputerMove;
+
+    bool mIsWhiteEnabledPicking = true;
+    bool mIsBlackEnabledPicking = true;
 
 public:
     explicit ChessBoard(QObject *parent,
@@ -71,6 +81,7 @@ public:
     QColor groundColor(){ return mColorGr; }
     QColor selColor(){ return mColorSel; }
 
+    ChessFigure *playRandomMove(bool withWhites , bool isAnimated = false);
     bool simulate();
     void replayReset(){ settleBoard(false); mCurrentMove = 0; }
     inline int replayCurrentMove(){ return mCurrentMove; }
@@ -80,12 +91,20 @@ public:
     bool replayIsStarting(){ return !mCurrentMove; };
     bool isAnimatingReplay(){ return mIsAnimatingReplay; }
 
+    void enableFiguresPicking(bool isWhite, bool is = true);
+    void waitToPlayerMove() { mIsWaitPlayerToMove = true; }
+    bool isWaitingPlayerToMove() { return mIsWaitPlayerToMove;}
+    bool isWaitingComputerToMove() { return !mIsWaitComputerMove;}
+
+    ChessFigure* king(bool isWhite);
+
 public slots:
     void onFigurePick(DraggableRect* dr, QPointF pos);
     void onFigureMove(DraggableRect *dr, QPointF pos);
     void onFigureDrop(DraggableRect *dr, QPointF pos);
     void onBlink();
     void onReplayAnimEnd();
+    void onComputerPlayAnimEnd();
 };
 
 #endif // CHESSBOARD_H

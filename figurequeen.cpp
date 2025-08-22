@@ -9,6 +9,7 @@ int FigureQueen::updateAvailablePositions(bool showOnTheBoard)
 {
     mAvailablePositions.clear();
     availableDiagonals(mAvailablePositions);
+    availableStraights(mAvailablePositions);
     if( showOnTheBoard ) {
         availablePositionsChangeStatus();
     }

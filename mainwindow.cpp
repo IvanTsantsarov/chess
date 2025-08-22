@@ -3,6 +3,7 @@
 
 #include "mainwindow.h"
 #include "chessview.h"
+#include "chessfigure.h"
 #include "chessboard.h"
 #include "ui_mainwindow.h"
 
@@ -16,6 +17,11 @@ void MainWindow::addLog(const QString &str)
 {
     ui->listLog->addItem(str);
     ui->listLog->setCurrentRow(ui->listLog->count() - 1);
+}
+
+void MainWindow::setStatus(const QString &str)
+{
+    ui->statusbar->showMessage(str);
 }
 
 MainWindow::MainWindow(QWidget *parent)
@@ -85,6 +91,7 @@ void MainWindow::on_btnRestart_clicked()
 {
     mBoard->settleBoard();
     ui->listLog->clear();
+    ui->progressReplay->setValue(0);
 }
 
 
@@ -92,6 +99,7 @@ void MainWindow::on_btnReplay_toggled(bool checked)
 {
     ui->btnRestart->setEnabled(!checked);
     ui->btnSimulate->setEnabled(!checked);
+    ui->btnPlay->setEnabled(!checked);
 
     if( !checked ) {
         return;
@@ -102,6 +110,7 @@ void MainWindow::on_btnReplay_toggled(bool checked)
         ui->listLog->clear();
         mBoard->replayReset();
         qApp->processEvents();
+        setStatus("Replay started!");
     }
 
     while( ui->btnReplay->isChecked() ) {
@@ -114,6 +123,57 @@ void MainWindow::on_btnReplay_toggled(bool checked)
 
         if( mBoard->replayIsFinished() ) {
             ui->btnReplay->setChecked(false);
+            setStatus("Replay finished!");
+        }
+    }
+}
+
+
+void MainWindow::on_btnPlay_toggled(bool checked)
+{
+    ui->btnRestart->setEnabled(!checked);
+    ui->btnReplay->setEnabled(!checked);
+    ui->btnSimulate->setEnabled(!checked);
+
+    while( ui->btnPlay->isChecked() ) {
+        bool isWhites = true;
+        ui->listLog->clear();
+        mBoard->settleBoard(true);
+        mBoard->enableFiguresPicking(false, false);
+        bool isFinished = false;
+        while(!isFinished) {
+            setStatus("Waiting your move with whites...");
+
+            mBoard->enableFiguresPicking(true, true);
+
+            mBoard->waitToPlayerMove();
+            while( mBoard->isWaitingPlayerToMove()) {
+                // TODO: implement the battle
+                qApp->processEvents();
+            }
+
+            if( !mBoard->king(false)->playing() ) {
+                mBoard->enableFiguresPicking(false, true);
+                setStatus("Whites win!!!");
+                ui->btnPlay->setChecked(false);
+                return;
+            }
+
+            mBoard->enableFiguresPicking(true, false);
+
+            setStatus("Responding to your move...");
+            mBoard->playRandomMove(false, true);
+            while( mBoard->isWaitingComputerToMove()) {
+                qApp->processEvents();
+            }
+
+            if( !mBoard->king(true)->playing() ) {
+                mBoard->enableFiguresPicking(false, true);
+                mBoard->enableFiguresPicking(true, true);
+                setStatus("Blacks win!!!");
+                ui->btnPlay->setChecked(false);
+                return;
+            }
         }
     }
 }

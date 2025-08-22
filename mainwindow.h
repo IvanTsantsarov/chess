@@ -30,6 +30,7 @@ public:
     ~MainWindow();
 
     void addLog(const QString& str);
+    void setStatus(const QString& str);
 protected:
     void resizeEvent(QResizeEvent* event);
 
@@ -43,6 +44,8 @@ private slots:
     void on_btnRestart_clicked();
 
     void on_btnReplay_toggled(bool checked);
+
+    void on_btnPlay_toggled(bool checked);
 
 private:
     Ui::MainWindow *ui;

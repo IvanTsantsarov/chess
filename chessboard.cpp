@@ -29,6 +29,11 @@ void ChessBoard::addMove(ChessFigure *f, ChessSquare *toSquare)
     mMoves.append(m);
 }
 
+MainWindow *ChessBoard::mw()
+{
+    return static_cast<MainWindow*>( parent() );
+}
+
 ChessBoard::ChessBoard(QObject *parent, QColor blackColor, QColor whiteColor, QColor groundColor, QColor selectionColor)
     : QGraphicsScene{parent}
 {
@@ -247,10 +252,9 @@ ChessFigure * ChessBoard::move(ChessFigure *f, ChessSquare *toSquare, bool isRec
 {
     ChessFigure* targetFigure = nullptr;
 
-    MainWindow* mw = static_cast<MainWindow*>( parent() );
     QString logStr = QString("Move %1, %2 -> %3").arg(f->abbr(), f->square()->abbr(), toSquare->abbr());
     qDebug() << logStr;
-    mw->addLog(logStr);
+    mw()->addLog(logStr);
 
     if( isRecord ) {
         addMove(f, toSquare);
@@ -265,7 +269,7 @@ ChessFigure * ChessBoard::move(ChessFigure *f, ChessSquare *toSquare, bool isRec
             mBlackPrisoners[targetFigure->abbr()] = targetFigure;
         }
 
-        mw->addLog(QString("%1 out!").arg(targetFigure->abbr()));
+        mw()->addLog(QString("%1 out!").arg(targetFigure->abbr()));
     }
 
     // clear old position
@@ -276,9 +280,61 @@ ChessFigure * ChessBoard::move(ChessFigure *f, ChessSquare *toSquare, bool isRec
     // settle to new position
     f->settle(toSquare);
 
-
     return targetFigure;
 }
+
+ChessFigure* ChessBoard::playRandomMove(bool withWhites, bool isAnimated)
+{
+    auto rnd = [](int maxVal) {
+        return maxVal * rand() / RAND_MAX;
+    };
+
+    int availableFiguresCount = CHESS_FIGURES_TEAM_COUNT -
+                                (withWhites ? mWhitePrisoners.count() : mBlackPrisoners.count());
+
+    int rndIndex = rnd(availableFiguresCount);
+
+    QVector<ChessFigure*> &figures = withWhites ? mFigures[0] : mFigures[1];
+
+    bool moveCompleted = false;
+    ChessFigure* targetHit = nullptr;
+    while( !moveCompleted ) {
+
+        ChessFigure* selFigure = figures[rndIndex];
+
+        if( !selFigure->playing() || !selFigure->updateAvailablePositions(false) ) {
+            rndIndex ++;
+            if( rndIndex >= CHESS_FIGURES_TEAM_COUNT) {
+                rndIndex = 0;
+            }
+            continue;
+        }
+
+        ChessSquare* rndSquare = selFigure->randomAvailablePosition();
+        if( isAnimated ) {
+            mComputerMove = Move(selFigure, rndSquare);
+            QPropertyAnimation* anim = selFigure->animateToPosition(rndSquare->pos());
+            mIsWaitComputerMove = true;
+            connect(anim, &QPropertyAnimation::finished, this, &ChessBoard::onComputerPlayAnimEnd );
+        }else {
+            targetHit = move(selFigure, rndSquare);
+            selFigure->update();
+        }
+
+        moveCompleted = true;
+    }
+
+    return targetHit;
+}
+
+void ChessBoard::onComputerPlayAnimEnd()
+{
+    ChessFigure* fig = mFiguresAbbr[mComputerMove.figure];
+    ChessSquare* squareEnd = squareByAbbr(mComputerMove.square );
+    move(fig, squareEnd, false);
+    mIsWaitComputerMove = false;
+}
+
 
 bool ChessBoard::simulate()
 {
@@ -286,44 +342,19 @@ bool ChessBoard::simulate()
         return false;
     }
 
-    auto rnd = [](int maxVal) {
-        return maxVal * rand() / RAND_MAX;
-    };
+    mMode = Mode::Sim;
 
     bool isFinish = false;
     bool isWhite = true;
     while( !isFinish ) {
-        int availableFiguresCount = CHESS_FIGURES_TEAM_COUNT -
-                                    (isWhite ? mWhitePrisoners.count() : mBlackPrisoners.count());
-
-        int rndIndex = rnd(availableFiguresCount);
-
-        QVector<ChessFigure*> &figures = isWhite ? mFigures[0] : mFigures[1];
-
-        bool moveCompleted = false;
-        ChessFigure* targetHit = nullptr;
-        while( !moveCompleted ) {
-
-            ChessFigure* selFigure = figures[rndIndex];
-
-            if( !selFigure->playing() || !selFigure->updateAvailablePositions(false) ) {
-                rndIndex ++;
-                if( rndIndex >= CHESS_FIGURES_TEAM_COUNT) {
-                    rndIndex = 0;
-                }
-                continue;
-            }
-
-            ChessSquare* rndSquare = selFigure->randomAvailablePosition();
-            targetHit = move(selFigure, rndSquare);
-            selFigure->update();
-            moveCompleted = true;
-            qApp->processEvents();
-        }
+        ChessFigure* targetHit = playRandomMove(isWhite);
 
         if( targetHit ) {
             if( targetHit->isKing() ) {
                 isFinish = true;
+                mw()->setStatus( QString("Simulation finished and %1 wins after %2 moves!")
+                    .arg(targetHit->isWhite() ? "Blacks" : "Whites")
+                    .arg(mMoves.count()) );
             }
         }
 
@@ -337,8 +368,11 @@ bool ChessBoard::simulate()
 bool ChessBoard::replayMove()
 {
     if( mCurrentMove >= mMoves.count()) {
+        mMode = Mode::Free;
         return false;
     }
+
+    mMode = Mode::Replay;
 
     const Move& m = mMoves[mCurrentMove];
     ChessFigure* fig = mFiguresAbbr[m.figure];
@@ -360,11 +394,21 @@ void ChessBoard::onReplayAnimEnd()
     mIsAnimatingReplay = false;
 }
 
-
 void ChessBoard::onFigurePick(DraggableRect *dr, QPointF pos)
 {
     mActiveFigure = static_cast<ChessFigure*>(dr);
     // qDebug() << "Figure pick:" << mActiveFigure->abbr() << pos;
+
+    if( !mIsWhiteEnabledPicking && mActiveFigure->isWhite() ) {
+        mActiveFigure = nullptr;
+        return;
+    }
+
+    if( !mIsBlackEnabledPicking && mActiveFigure->isBlack() ) {
+        mActiveFigure = nullptr;
+        return;
+    }
+
     mActiveFigure->updateAvailablePositions();
     mActiveFigure->square()->setStatusFigure();
     mActiveFigure->zUp();
@@ -419,6 +463,7 @@ void ChessBoard::onFigureDrop(DraggableRect *dr, QPointF pos)
         mActiveFigure->animateToPosition(mActiveFigure->square()->pos());
     }else {
         move( mActiveFigure, newSquare );
+        mIsWaitPlayerToMove = false;
     }
 
     mActiveFigure->clearAvailabePositions();
@@ -439,3 +484,21 @@ void ChessBoard::onBlink()
 }
 
 
+void ChessBoard::enableFiguresPicking(bool isWhite, bool is )
+{
+    if( isWhite ) {
+        mIsWhiteEnabledPicking = is;
+    }else {
+        mIsBlackEnabledPicking = is;
+    }
+
+    QVector<ChessFigure*>& figures = mFigures[isWhite ? 0 : 1];
+    foreach(ChessFigure* f, figures) {
+        f->enablePicking(is);
+    }
+}
+
+ChessFigure *ChessBoard::king(bool isWhite)
+{
+    return mFiguresAbbr[QString(isWhite? "WK" : "BK")];
+}
