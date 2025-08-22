@@ -11,6 +11,25 @@ class DraggableRect;
 
 class ChessBoard : public QGraphicsScene
 {
+    typedef struct MoveStruct {
+        QString figure, square;
+        MoveStruct(ChessFigure* f, ChessSquare* toSquare);
+    }Move;
+
+    QVector<MoveStruct> mMoves;
+    int mCurrentMove = 0;
+    bool mIsAnimatingReplay = false;
+    void addMove(ChessFigure *f, ChessSquare* toSquare);
+    void clearMoves(){ mMoves.clear(); }
+
+    typedef enum ModeEnum {
+        Free = 0,
+        Game  = 1,
+        Sim = 2
+    }Mode;
+
+    Mode mMode = Mode::Free;
+
     QVector<QVector<ChessSquare*>> mSquares;
     QMap<QString, ChessSquare*> mSquaresAbbr;
 
@@ -18,37 +37,55 @@ class ChessBoard : public QGraphicsScene
     QMap<QString, ChessFigure*> mFiguresAbbr;
     QMap<QString, ChessFigure*> mWhitePrisoners, mBlackPrisoners;
 
-    QBrush mBrushW = QBrush(Qt::white);
-    QBrush mBrushB = QBrush(Qt::black);
-    QPen mPenW = QPen(Qt::white);
-    QPen mPenB = QPen(Qt::black);
+    QColor mColorW, mColorB, mColorGr, mColorSel;
 
     int mSquareSide = 0;
     ChessFigure* mActiveFigure = nullptr;
-    ChessSquare* mActiveFigureAvailableSquare = nullptr;
-
-    void clearAvailableSquare();
 
     QTimer mTimerBlink;
     bool mIsBlink = false;
 
+    ChessSquare* mActiveFigureAvailableSquare = nullptr;
+
+    void updateAvailableSquaresStatus();
+
+
+
 public:
-    explicit ChessBoard(QObject *parent, QColor blackColor = Qt::black);
+    explicit ChessBoard(QObject *parent,
+                        QColor blackColor = Qt::black,
+                        QColor whiteColor = Qt::white,
+                        QColor groundColor = Qt::lightGray,
+                        QColor selectionColor = Qt::darkGray);
     void setFont(const QFont &fnt);
     void resize(int sideSize);
     void settleFigure(const QString& figureAbbr, const QString& squareAbbr);
-    void settleBoard();
+    void settleBoard(bool isClearMoves = true);
 
     ChessSquare* pointToSquare(QPointF pt);
     ChessSquare* squareByIndex(int x, int y);
     ChessSquare* squareByAbbr(const QString& abbr);
-    void move(ChessFigure* f, ChessSquare* toSquare);
+    ChessFigure* move(ChessFigure* f, ChessSquare* toSquare, bool isRecord = true);
+    QColor whiteColor(){ return mColorW; }
+    QColor blackColor(){ return mColorB; }
+    QColor groundColor(){ return mColorGr; }
+    QColor selColor(){ return mColorSel; }
+
+    bool simulate();
+    void replayReset(){ settleBoard(false); mCurrentMove = 0; }
+    inline int replayCurrentMove(){ return mCurrentMove; }
+    inline int replayAllMoves(){ return mMoves.count(); }
+    bool replayMove();
+    bool replayIsFinished(){ return mCurrentMove >= mMoves.count(); };
+    bool replayIsStarting(){ return !mCurrentMove; };
+    bool isAnimatingReplay(){ return mIsAnimatingReplay; }
 
 public slots:
     void onFigurePick(DraggableRect* dr, QPointF pos);
     void onFigureMove(DraggableRect *dr, QPointF pos);
     void onFigureDrop(DraggableRect *dr, QPointF pos);
     void onBlink();
+    void onReplayAnimEnd();
 };
 
 #endif // CHESSBOARD_H

@@ -24,9 +24,12 @@ class MainWindow : public QMainWindow
     ChessBoard* mBoard = nullptr;
     void updateSize();
 
+
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
+
+    void addLog(const QString& str);
 protected:
     void resizeEvent(QResizeEvent* event);
 
@@ -34,6 +37,12 @@ protected:
     void showEvent(QShowEvent *event);
 private slots:
     void on_comboFont_currentTextChanged(const QString &fontName);
+
+    void on_btnSimulate_clicked();
+
+    void on_btnRestart_clicked();
+
+    void on_btnReplay_toggled(bool checked);
 
 private:
     Ui::MainWindow *ui;

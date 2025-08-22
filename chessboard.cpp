@@ -1,9 +1,12 @@
 #include <QGraphicsRectItem>
+#include <QPropertyAnimation>
+#include <QApplication>
 
 #include "chessdefines.h"
 #include "chessboard.h"
 #include "chesssquare.h"
 
+#include "mainwindow.h"
 #include "figurequeen.h"
 #include "figureking.h"
 #include "figurerook.h"
@@ -13,21 +16,32 @@
 
 #define STATUS_BLINK_INTERVAL 200
 
-void ChessBoard::clearAvailableSquare()
+
+ChessBoard::MoveStruct::MoveStruct(ChessFigure *f, ChessSquare *toSquare)
 {
-    if( mActiveFigureAvailableSquare ) {
-        mActiveFigureAvailableSquare->clearStatus();
-        mActiveFigureAvailableSquare = nullptr;
-    }
+    figure = f->abbr();
+    square = toSquare->abbr();
 }
 
-ChessBoard::ChessBoard(QObject *parent, QColor blackColor)
+void ChessBoard::addMove(ChessFigure *f, ChessSquare *toSquare)
+{
+    Move m( f, toSquare );
+    mMoves.append(m);
+}
+
+ChessBoard::ChessBoard(QObject *parent, QColor blackColor, QColor whiteColor, QColor groundColor, QColor selectionColor)
     : QGraphicsScene{parent}
 {
-    setBackgroundBrush(QBrush(QColor(168, 93, 50)));
+    mColorB = blackColor;
+    mColorW = whiteColor;
+    mColorGr = groundColor;
+    mColorSel = selectionColor;
+    setBackgroundBrush(QBrush(groundColor));
 
-    mBrushB = QBrush(blackColor);
-    mPenB = QPen(blackColor);
+    QBrush bb(blackColor);
+    QPen bp(blackColor);
+    QBrush wb(whiteColor);
+    QPen wp(whiteColor);
 
     // Create Squares
     mSquares = QVector<QVector<ChessSquare*>>(8);
@@ -39,8 +53,8 @@ ChessBoard::ChessBoard(QObject *parent, QColor blackColor)
             mSquares[y][x] = square;
 
             bool isWhite = square->isWhite();
-            square->item()->setBrush( isWhite ?  mBrushW : mBrushB );
-            square->item()->setPen( isWhite ?  mPenW : mPenB );
+            square->item()->setBrush( isWhite ?  wb : bb );
+            square->item()->setPen( isWhite ? wp : bp );
         }
     }
 
@@ -139,8 +153,19 @@ void ChessBoard::settleFigure(const QString& figureAbbr, const QString& squareAb
     f->settle(s);
 }
 
-void ChessBoard::settleBoard()
+void ChessBoard::settleBoard(bool isClearMoves)
 {
+    if( isClearMoves ) {
+        mMoves.clear();
+    }
+
+    // clear squares
+    for( auto y = 0; y < CHESS_SIDE_SQUARES; y ++) {
+        for( auto x = 0; x < CHESS_SIDE_SQUARES; x ++) {
+            mSquares[y][x]->setFigure(nullptr);
+        }
+    }
+
     settleFigure("WRL", "A1");
     settleFigure("WKL", "B1");
     settleFigure("WBL", "C1");
@@ -218,18 +243,29 @@ ChessSquare *ChessBoard::squareByAbbr(const QString &abbr)
     return mSquaresAbbr[abbr];
 }
 
-void ChessBoard::move(ChessFigure *f, ChessSquare *toSquare)
+ChessFigure * ChessBoard::move(ChessFigure *f, ChessSquare *toSquare, bool isRecord )
 {
-    qDebug() << "Move " << f->abbr() << f->square()->abbr() << "->" << toSquare->abbr();
+    ChessFigure* targetFigure = nullptr;
+
+    MainWindow* mw = static_cast<MainWindow*>( parent() );
+    QString logStr = QString("Move %1, %2 -> %3").arg(f->abbr(), f->square()->abbr(), toSquare->abbr());
+    qDebug() << logStr;
+    mw->addLog(logStr);
+
+    if( isRecord ) {
+        addMove(f, toSquare);
+    }
 
     if( toSquare->attackable(f) ) {
-        ChessFigure* target = toSquare->figure();
-        target->exit();
-        if( target->isWhite() ) {
-            mWhitePrisoners[target->abbr()] = target;
+        targetFigure = toSquare->figure();
+        targetFigure->exit();
+        if( targetFigure->isWhite() ) {
+            mWhitePrisoners[targetFigure->abbr()] = targetFigure;
         }else {
-            mBlackPrisoners[target->abbr()] = target;
+            mBlackPrisoners[targetFigure->abbr()] = targetFigure;
         }
+
+        mw->addLog(QString("%1 out!").arg(targetFigure->abbr()));
     }
 
     // clear old position
@@ -239,7 +275,91 @@ void ChessBoard::move(ChessFigure *f, ChessSquare *toSquare)
 
     // settle to new position
     f->settle(toSquare);
+
+
+    return targetFigure;
 }
+
+bool ChessBoard::simulate()
+{
+    if( !mFiguresAbbr["WK"]->playing() || !mFiguresAbbr["BK"]->playing() ) {
+        return false;
+    }
+
+    auto rnd = [](int maxVal) {
+        return maxVal * rand() / RAND_MAX;
+    };
+
+    bool isFinish = false;
+    bool isWhite = true;
+    while( !isFinish ) {
+        int availableFiguresCount = CHESS_FIGURES_TEAM_COUNT -
+                                    (isWhite ? mWhitePrisoners.count() : mBlackPrisoners.count());
+
+        int rndIndex = rnd(availableFiguresCount);
+
+        QVector<ChessFigure*> &figures = isWhite ? mFigures[0] : mFigures[1];
+
+        bool moveCompleted = false;
+        ChessFigure* targetHit = nullptr;
+        while( !moveCompleted ) {
+
+            ChessFigure* selFigure = figures[rndIndex];
+
+            if( !selFigure->playing() || !selFigure->updateAvailablePositions(false) ) {
+                rndIndex ++;
+                if( rndIndex >= CHESS_FIGURES_TEAM_COUNT) {
+                    rndIndex = 0;
+                }
+                continue;
+            }
+
+            ChessSquare* rndSquare = selFigure->randomAvailablePosition();
+            targetHit = move(selFigure, rndSquare);
+            selFigure->update();
+            moveCompleted = true;
+            qApp->processEvents();
+        }
+
+        if( targetHit ) {
+            if( targetHit->isKing() ) {
+                isFinish = true;
+            }
+        }
+
+        isWhite = !isWhite;
+    }
+
+    return true;
+}
+
+
+bool ChessBoard::replayMove()
+{
+    if( mCurrentMove >= mMoves.count()) {
+        return false;
+    }
+
+    const Move& m = mMoves[mCurrentMove];
+    ChessFigure* fig = mFiguresAbbr[m.figure];
+    ChessSquare* squareEnd = squareByAbbr(m.square );
+    QPropertyAnimation* anim = fig->animateToPosition(squareEnd->pos());
+    connect(anim, &QPropertyAnimation::finished, this, &ChessBoard::onReplayAnimEnd );
+    mIsAnimatingReplay = true;
+    return true;
+}
+
+void ChessBoard::onReplayAnimEnd()
+{
+    const Move& m = mMoves[mCurrentMove];
+    ChessFigure* fig = mFiguresAbbr[m.figure];
+    ChessSquare* squareEnd = squareByAbbr(m.square );
+    move(fig, squareEnd, false);
+
+    mCurrentMove ++;
+    mIsAnimatingReplay = false;
+}
+
 
 void ChessBoard::onFigurePick(DraggableRect *dr, QPointF pos)
 {
@@ -247,6 +367,7 @@ void ChessBoard::onFigurePick(DraggableRect *dr, QPointF pos)
     // qDebug() << "Figure pick:" << mActiveFigure->abbr() << pos;
     mActiveFigure->updateAvailablePositions();
     mActiveFigure->square()->setStatusFigure();
+    mActiveFigure->zUp();
     mIsBlink = true;
 }
 
@@ -259,24 +380,20 @@ void ChessBoard::onFigureMove(DraggableRect *dr, QPointF pos)
         return;
     }
 
-    ChessSquare* currentSquare = pointToSquare(dr->center());
-    if( !currentSquare ) {
-        clearAvailableSquare();
-        return;
-    }
-
-    ChessSquare* newAvailableSquare = mActiveFigure->closestAvailableSquare(pos);
+    // ChessSquare* newAvailableSquare = mActiveFigure->closestAvailableSquare(pos);
+    ChessSquare* newAvailableSquare = pointToSquare(pos);
 
     if( mActiveFigureAvailableSquare ) {
         if( mActiveFigureAvailableSquare != newAvailableSquare ) {
-            mActiveFigureAvailableSquare->clearStatus();
+            mActiveFigureAvailableSquare->clearDropFlag();
         }
     }
 
-    if( newAvailableSquare ) {
-        newAvailableSquare->desideStatus(mActiveFigure);
+    if( newAvailableSquare && mActiveFigure->isOnAvailablePositionsList(newAvailableSquare) ) {
+        newAvailableSquare->setDropFlag();
         mActiveFigureAvailableSquare = newAvailableSquare;
     }
+
 }
 
 void ChessBoard::onFigureDrop(DraggableRect *dr, QPointF pos)
@@ -287,7 +404,14 @@ void ChessBoard::onFigureDrop(DraggableRect *dr, QPointF pos)
         return;
     }
 
+    mActiveFigure->zUp(false);
+
     mActiveFigure->square()->clearStatus();
+
+    if( mActiveFigureAvailableSquare ) {
+        mActiveFigureAvailableSquare->clearDropFlag();
+    }
+
 
     ChessSquare* newSquare = pointToSquare(pos);
 
@@ -297,8 +421,8 @@ void ChessBoard::onFigureDrop(DraggableRect *dr, QPointF pos)
         move( mActiveFigure, newSquare );
     }
 
+    mActiveFigure->clearAvailabePositions();
     mActiveFigure = nullptr;
-    clearAvailableSquare();
 
     // qDebug() << "Figure drop:" << f->abbr() << pos;
 }
@@ -313,3 +437,5 @@ void ChessBoard::onBlink()
 
     mIsBlink = !mIsBlink;
 }
+
+

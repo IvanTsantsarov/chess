@@ -7,7 +7,7 @@ class FigureQueen : public ChessFigure
 {
 public:
     FigureQueen(ChessBoard *b, bool isW);
-    void updateAvailablePositions();
+    int updateAvailablePositions(bool showOnTheBoard = true);
 
 };
 

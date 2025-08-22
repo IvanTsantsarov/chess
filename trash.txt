@@ -6,3 +6,24 @@ case Type::Bishop: break;
 case Type::Knight: break;
 case Type::Pawn: break;
 }
+
+/*
+ChessSquare* currentSquare = pointToSquare(dr->center());
+if( !currentSquare ) {
+    clearAvailableSquare();
+    return;
+}
+
+ChessSquare* newAvailableSquare = mActiveFigure->closestAvailableSquare(pos);
+
+if( mActiveFigureAvailableSquare ) {
+    if( mActiveFigureAvailableSquare != newAvailableSquare ) {
+        mActiveFigureAvailableSquare->clearStatus();
+    }
+}
+
+if( newAvailableSquare ) {
+    newAvailableSquare->desideStatus(mActiveFigure);
+    mActiveFigureAvailableSquare = newAvailableSquare;
+}
+*/

@@ -8,6 +8,21 @@
 
 #define WHITE_KING_UNICODE 0x2654
 
+
+ChessFigure::ChessFigure(ChessBoard* b, Type t, bool isW , int i) :
+    ChessElement(b),
+    DraggableRect( QChar(isW ? WHITE_KING_UNICODE + static_cast<int>(t): WHITE_KING_UNICODE + static_cast<int>(t) + FIGURE_TYPES_COUNT)),
+    mType(t), mIndex(i)
+{
+    mIsWhite = isW;
+    zUp(false);
+
+    mBoard->addItem(this); // add to the scene
+    setBrush(mIsWhite ? QBrush(Qt::white) : QBrush(Qt::black) );
+    setPen(!mIsWhite ? QPen(Qt::white) : QPen(Qt::black) );
+}
+
+
 void ChessFigure::availablePositionsIncremental(ChessPositions &positions, int dx, int dy)
 {
     int x = square()->x() + dx;
@@ -48,18 +63,7 @@ void ChessFigure::availableStraights(ChessPositions &positions)
     availablePositionsIncremental(positions, 0, -1);
 }
 
-ChessFigure::ChessFigure(ChessBoard* b, Type t, bool isW , int i) :
-    ChessElement(b),
-    DraggableRect( QChar(isW ? WHITE_KING_UNICODE + static_cast<int>(t): WHITE_KING_UNICODE + static_cast<int>(t) + FIGURE_TYPES_COUNT)),
-    mType(t), mIndex(i)
-{
-    mIsWhite = isW;
-    setZValue(Z_MIDDLE);
 
-    mBoard->addItem(this); // add to the scene
-    setBrush(mIsWhite ? QBrush(Qt::white) : QBrush(Qt::black) );
-    setPen(!mIsWhite ? QPen(Qt::white) : QPen(Qt::black) );
-}
 
 void ChessFigure::settle(ChessSquare *onSquare)
 {
@@ -95,6 +99,22 @@ void ChessFigure::exit()
     }
 }
 
+void ChessFigure::availablePositionsChangeStatus()
+{
+    foreach(ChessSquare* s, mAvailablePositions) {
+        s->desideStatus(this);
+    }
+}
+
+void ChessFigure::clearAvailabePositions()
+{
+    foreach(ChessSquare* s, mAvailablePositions) {
+        s->clearStatus();
+    }
+
+    mAvailablePositions.clear();
+}
+
 ChessSquare *ChessFigure::closestAvailableSquare(ChessSquare *toSquare)
 {
     ChessSquare *closestSquare = nullptr;
@@ -125,7 +145,18 @@ ChessSquare *ChessFigure::closestAvailableSquare(const QPointF& toPoint)
     return closestSquare;
 }
 
-void ChessFigure::animateToPosition(QPointF pt)
+ChessSquare *ChessFigure::randomAvailablePosition()
+{
+    int count = mAvailablePositions.count();
+    if( !count) {
+        return nullptr;
+    }
+
+    int index = mAvailablePositions.count() * rand() / RAND_MAX;
+    return mAvailablePositions[index];
+}
+
+QPropertyAnimation* ChessFigure::animateToPosition(QPointF pt)
 {
     QPropertyAnimation* anim = new QPropertyAnimation(this, "pos");
     anim->setDuration(400);
@@ -133,6 +164,16 @@ void ChessFigure::animateToPosition(QPointF pt)
     anim->setStartValue(pos());
     anim->setEndValue(pt);
     anim->start(QAbstractAnimation::DeleteWhenStopped);
+    return anim;
+}
+
+void ChessFigure::zUp(bool is)
+{
+    if( is ) {
+        setZValue(Z_FIGURE_UP);
+    }else {
+        setZValue(Z_FIGURE);
+    }
 }
 
 void ChessFigure::update()

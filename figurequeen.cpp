@@ -5,9 +5,13 @@ FigureQueen::FigureQueen(ChessBoard *b, bool isW) : ChessFigure(b, ChessFigure::
     mAbbr = QString( "%1%2" ).arg(abbrColor()).arg('Q');
 }
 
-void FigureQueen::updateAvailablePositions()
+int FigureQueen::updateAvailablePositions(bool showOnTheBoard)
 {
     mAvailablePositions.clear();
     availableDiagonals(mAvailablePositions);
-    availableStraights(mAvailablePositions);
+    if( showOnTheBoard ) {
+        availablePositionsChangeStatus();
+    }
+
+    return mAvailablePositions.count();
 }

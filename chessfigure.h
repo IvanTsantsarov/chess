@@ -7,6 +7,7 @@
 #include "draggablerect.h"
 
 class ChessSquare;
+class QPropertyAnimation;
 
 #define FIGURE_TYPES_COUNT 6
 
@@ -38,6 +39,8 @@ protected:
     void availableStraights(ChessPositions& positions);
     ChessPositions mAvailablePositions;
 
+    void availablePositionsChangeStatus();
+
 public:
     ChessFigure(ChessBoard *b, Type t, bool isW, int i = 0 );
     void update();
@@ -50,18 +53,23 @@ public:
     inline bool playing(){ return nullptr != mSquare;}
     inline bool isEnemy( ChessFigure* f){ return f->isWhite() != isWhite(); }
 
-    virtual void updateAvailablePositions() = 0;
+    virtual int updateAvailablePositions(bool showOnTheBoard = true) = 0;
+    void clearAvailabePositions();
+
+
+    inline bool hasAvailablePositions(){return mAvailablePositions.length() > 0; }
     ChessSquare* closestAvailableSquare(ChessSquare* toSquare);
     ChessSquare* closestAvailableSquare(const QPointF &toPoint);
-    inline bool hasAvailablePositions(){return mAvailablePositions.length() > 0; }
+    ChessSquare* randomAvailablePosition();
 
     inline bool isOnAvailablePositionsList(ChessSquare* toSquare) {
         return mAvailablePositions.contains(toSquare);
     }
 
-    void animateToPosition(QPointF pt);
+    QPropertyAnimation* animateToPosition(QPointF pt);
+    void zUp(bool is = true);
 
-
+    inline bool isKing(){ return mType == Type::King; }
 };
 
 #endif // CHESSFIGURE_H

@@ -5,8 +5,14 @@ FigureBishop::FigureBishop(ChessBoard *b, bool isW, int index) : ChessFigure(b, 
     mAbbr = QString( "%1%2%3" ) .arg(abbrColor()).arg('B').arg(mIndex ? 'R' : 'L');
 }
 
-void FigureBishop::updateAvailablePositions()
+int FigureBishop::updateAvailablePositions(bool showOnTheBoard)
 {
     mAvailablePositions.clear();
     availableDiagonals(mAvailablePositions);
+
+    if( showOnTheBoard ) {
+        availablePositionsChangeStatus();
+    }
+
+    return mAvailablePositions.count();
 }

@@ -6,27 +6,7 @@
 #include "chessboard.h"
 #include "chessfigure.h"
 
-QString u8str(uint symbol) {
-    return QString::fromUcs4(&symbol, 1);
-}
-
-void ChessSquare::update()
-{
-    QRectF r = rect();
-    float h = r.height();
-    if( h <= 0 ) {
-        return;
-    }
-    QFont newFont = mFont;
-    newFont.setPixelSize(h/3);
-    mStatus->setFont( newFont );
-
-    // QFontMetricsF fm(newFont);
-    // QRectF rs = fm.boundingRect(mStatus->text());
-    // QSizeF offset = (r.size() - rs.size()) * 0.5;
-    // mStatus->setPos(r.topLeft() + QPointF(offset.width(), offset.height()));
-    mStatus->setPos(r.topLeft());
-}
+#define PEN_WIDTH 4
 
 ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
     ChessElement(b),
@@ -55,10 +35,34 @@ ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
     }
 
     mStatus = new QGraphicsSimpleTextItem();
-    mStatus->setBrush(isWhite() ? QBrush(Qt::black) : QBrush(Qt::white) );
+    mStatus->setBrush(isWhite() ? mBoard->blackColor() : mBoard->whiteColor() );
+    mStatus->setZValue(Z_STATUS);
     // mStatus->setPen(isWhite() ? QPen(Qt::black) : QPen(Qt::white) );
     mBoard->addItem(mStatus);
 }
+
+QString u8str(uint symbol) {
+    return QString::fromUcs4(&symbol, 1);
+}
+
+void ChessSquare::update()
+{
+    QRectF r = rect();
+    float h = r.height();
+    if( h <= 0 ) {
+        return;
+    }
+    QFont newFont = mFont;
+    newFont.setPixelSize(h/3);
+    mStatus->setFont( newFont );
+
+    // QFontMetricsF fm(newFont);
+    // QRectF rs = fm.boundingRect(mStatus->text());
+    // QSizeF offset = (r.size() - rs.size()) * 0.5;
+    // mStatus->setPos(r.topLeft() + QPointF(offset.width(), offset.height()));
+    mStatus->setPos(r.topLeft());
+}
+
 
 void ChessSquare::resize(int x, int y, int sz) {
     mItem->setRect(x, y, sz, sz);
@@ -107,25 +111,21 @@ bool ChessSquare::available(ChessFigure *forFigure)
 void ChessSquare::clearStatus()
 {
     mStatus->setText("");
-    mStatus->setZValue(Z_BOTTOM);
 }
 
 void ChessSquare::setStatusStrike()
 {
     mStatus->setText(u8str(0x2620));
-    mStatus->setZValue(Z_TOP);
 }
 
 void ChessSquare::setStatusDrop()
 {
     mStatus->setText(u8str(0x2316));
-    mStatus->setZValue(Z_BOTTOM);
 }
 
 void ChessSquare::setStatusForbidden()
 {
     mStatus->setText(u8str(0x1F6C7));
-    mStatus->setZValue(Z_TOP);
 }
 
 void ChessSquare::setStatusFigure()
@@ -178,4 +178,16 @@ float ChessSquare::distanceSqared(const QPointF &pt)
 {
     QPointF d = center() - pt;
     return d.x()*d.x() + d.y()*d.y();
+}
+
+void ChessSquare::setDropFlag()
+{
+    mItem->setPen( QPen(mBoard->selColor(), PEN_WIDTH) );
+    mItem->setZValue(Z_MIDDLE_UP);
+}
+
+void ChessSquare::clearDropFlag()
+{
+    mItem->setPen( QPen(mIsWhite? mBoard->whiteColor() : mBoard->blackColor(), PEN_WIDTH) );
+    mItem->setZValue(Z_MIDDLE);
 }

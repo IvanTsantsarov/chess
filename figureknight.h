@@ -7,7 +7,7 @@ class FigureKnight : public ChessFigure
 {
 public:
     FigureKnight(ChessBoard *b, bool isW, int index);
-    void updateAvailablePositions();
+    int updateAvailablePositions(bool showOnTheBoard = true);
 };
 
 #endif // FIGUREKNIGHT_H

@@ -6,7 +6,7 @@ FigureKnight::FigureKnight(ChessBoard *b, bool isW, int index) : ChessFigure(b, 
     mAbbr = QString( "%1%2%3" ) .arg(abbrColor()).arg('K').arg(mIndex ? 'R' : 'L');
 }
 
-void FigureKnight::updateAvailablePositions()
+int FigureKnight::updateAvailablePositions(bool showOnTheBoard)
 {
     mAvailablePositions.clear();
     ChessSquare *s = nullptr;
@@ -83,4 +83,10 @@ void FigureKnight::updateAvailablePositions()
             }
         }
     }
+
+    if( showOnTheBoard ) {
+        availablePositionsChangeStatus();
+    }
+
+    return mAvailablePositions.count();
 }

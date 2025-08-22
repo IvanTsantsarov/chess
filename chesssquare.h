@@ -64,6 +64,9 @@ public:
     int distanceSqared(ChessSquare* toSquare);
     float distanceSqared(const QPointF& pt);
 
+    void setDropFlag();
+    void clearDropFlag();
+
 };
 
 #endif // CHESSSQUARE_H

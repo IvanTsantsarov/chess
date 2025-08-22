@@ -9,6 +9,10 @@
 
 #define Z_TOP 100
 #define Z_BOTTOM 10
-#define Z_MIDDLE 10
+#define Z_MIDDLE 50
+#define Z_MIDDLE_UP 60
+#define Z_STATUS 65
+#define Z_FIGURE 70
+#define Z_FIGURE_UP 80
 
 #endif // CHESSDEFINES_H
