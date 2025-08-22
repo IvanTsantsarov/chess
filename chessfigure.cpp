@@ -53,7 +53,11 @@ ChessFigure::ChessFigure(ChessBoard* b, Type t, bool isW , int i) :
     mType(t), mIndex(i)
 {
     mIsWhite = isW;
+    setZValue(Z_MIDDLE);
+
     mBoard->addItem(this); // add to the scene
+    setBrush(mIsWhite ? QBrush(Qt::white) : QBrush(Qt::black) );
+    setPen(!mIsWhite ? QPen(Qt::white) : QPen(Qt::black) );
 }
 
 void ChessFigure::settle(ChessSquare *s)
@@ -88,13 +92,6 @@ void ChessFigure::exit()
     if( mTextAlt ) {
         mTextAlt->setVisible(false);
     }
-}
-
-
-void ChessFigure::changeFont(const QFont &fnt)
-{
-    ChessElement::changeFont(fnt);
-    update();
 }
 
 ChessSquare *ChessFigure::closestAvailableSquare(ChessSquare *toSquare)

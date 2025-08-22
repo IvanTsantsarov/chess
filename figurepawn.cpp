@@ -25,6 +25,13 @@ void FigurePawn::updateAvailablePositions()
         s = square()->up();
         if( s && s->isEmpty() ) {
             mAvailablePositions.append(s);
+
+            if( square()->y() == 6) {
+                s = s->up();
+                if( s->isEmpty() ) {
+                    mAvailablePositions.append(s);
+                }
+            }
         }
 
     }else{
@@ -41,6 +48,13 @@ void FigurePawn::updateAvailablePositions()
         s = square()->down();
         if( s && s->isEmpty() ) {
             mAvailablePositions.append(s);
+
+            if( square()->y() == 1) {
+                s = s->down();
+                if( s->isEmpty() ) {
+                    mAvailablePositions.append(s);
+                }
+            }
         }
     }
 }

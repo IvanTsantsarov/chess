@@ -3,6 +3,7 @@
 
 #include <QGraphicsScene>
 #include <QMap>
+#include <QTimer>
 
 class ChessSquare;
 class ChessFigure;
@@ -28,6 +29,9 @@ class ChessBoard : public QGraphicsScene
 
     void clearAvailableSquare();
 
+    QTimer mTimerBlink;
+    bool mIsBlink = false;
+
 public:
     explicit ChessBoard(QObject *parent, QColor blackColor = Qt::black);
     void setFont(const QFont &fnt);
@@ -44,6 +48,7 @@ public slots:
     void onFigurePick(DraggableRect* dr, QPointF pos);
     void onFigureMove(DraggableRect *dr, QPointF pos);
     void onFigureDrop(DraggableRect *dr, QPointF pos);
+    void onBlink();
 };
 
 #endif // CHESSBOARD_H

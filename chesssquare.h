@@ -20,7 +20,7 @@ class ChessSquare : public ChessElement
     QChar mAbbrH, mAbbrV;
 
 public:
-    void update() { };
+    void update();
 
     inline QChar abbrH(){ return mAbbrH; }
     inline QChar abbrV(){ return mAbbrV; }
@@ -57,10 +57,12 @@ public:
     void setStatusStrike();
     void setStatusDrop();
     void setStatusForbidden();
+    void setStatusFigure();
     void desideStatus(ChessFigure* pretendingFigure);
     QPointF center();
     int distanceSqared(ChessSquare* toSquare);
     float distanceSqared(const QPointF& pt);
+
 };
 
 #endif // CHESSSQUARE_H

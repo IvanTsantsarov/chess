@@ -1,12 +1,32 @@
+#include <QGraphicsItem>
+#include <QFontMetricsF>
+#include <QGraphicsScene>
+
 #include "chesssquare.h"
 #include "chessboard.h"
 #include "chessfigure.h"
 
-#include <QGraphicsItem>
-#include <QGraphicsScene>
-
 QString u8str(uint symbol) {
     return QString::fromUcs4(&symbol, 1);
+}
+
+void ChessSquare::update()
+{
+    QRectF r = rect();
+    float h = r.height();
+    if( h < 0 ) {
+        return;
+    }
+
+    QFont newFont = mFont;
+    newFont.setPixelSize(h/3);
+    mStatus->setFont( newFont );
+
+    // QFontMetricsF fm(newFont);
+    // QRectF rs = fm.boundingRect(mStatus->text());
+    // QSizeF offset = (r.size() - rs.size()) * 0.5;
+    // mStatus->setPos(r.topLeft() + QPointF(offset.width(), offset.height()));
+    mStatus->setPos(r.topLeft());
 }
 
 ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
@@ -17,6 +37,7 @@ ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
 
     mItem = new QGraphicsRectItem();
     mBoard->addItem(mItem);
+    mItem->setZValue(Z_BOTTOM);
 
     mAbbrH = QChar(mX + 'A');
     mAbbrV = QChar((CHESS_SIDE_SQUARES - 1) - mY + '1');
@@ -24,15 +45,19 @@ ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
 
     if( mY == (CHESS_SIDE_SQUARES-1)) {
         mText = new QGraphicsSimpleTextItem(mAbbrH);
+        mText->setZValue(Z_BOTTOM);
         mBoard->addItem(mText);
     }
 
     if( !mX ) {
         mTextAlt = new QGraphicsSimpleTextItem(mAbbrV);
+        mTextAlt->setZValue(Z_BOTTOM);
         mBoard->addItem(mTextAlt);
     }
 
     mStatus = new QGraphicsSimpleTextItem();
+    mStatus->setBrush(isWhite() ? QBrush(Qt::black) : QBrush(Qt::white) );
+    // mStatus->setPen(isWhite() ? QPen(Qt::black) : QPen(Qt::white) );
     mBoard->addItem(mStatus);
 }
 
@@ -49,7 +74,7 @@ void ChessSquare::resize(int x, int y, int sz) {
         mTextAlt->setPos(x, y);
     }
 
-    mStatus->setPos(x, y);
+    update();
 }
 
 QRectF ChessSquare::rect()
@@ -83,22 +108,40 @@ bool ChessSquare::available(ChessFigure *forFigure)
 void ChessSquare::clearStatus()
 {
     mStatus->setText("");
+    mStatus->setZValue(Z_BOTTOM);
 }
 
 void ChessSquare::setStatusStrike()
 {
-    mStatus->setText(u8str(0x1F3AF));
+    mStatus->setText(u8str(0x2620));
+    mStatus->setZValue(Z_TOP);
 }
 
 void ChessSquare::setStatusDrop()
 {
-    mStatus->setText(u8str(0x1F78B));
+    mStatus->setText(u8str(0x2316));
+    mStatus->setZValue(Z_BOTTOM);
 }
 
 void ChessSquare::setStatusForbidden()
 {
     mStatus->setText(u8str(0x1F6C7));
+    mStatus->setZValue(Z_TOP);
 }
+
+void ChessSquare::setStatusFigure()
+{
+    if( mFigure ) {
+        if( mFigure->hasAvailablePositions() ) {
+            mStatus->setText(mFigure->DraggableRect::text());
+        }else {
+            setStatusForbidden();
+        }
+        mStatus->setZValue(Z_BOTTOM);
+    }
+}
+
+
 
 void ChessSquare::desideStatus(ChessFigure *pretendingFigure)
 {
@@ -111,6 +154,8 @@ void ChessSquare::desideStatus(ChessFigure *pretendingFigure)
     }else {
         setStatusDrop();
     }
+
+    update();
 }
 
 QPointF ChessSquare::center()

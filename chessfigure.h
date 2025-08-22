@@ -47,13 +47,13 @@ public:
     void settle(ChessSquare* s);
     void exit();
 
-    void changeFont(const QFont &fnt);
     inline bool playing(){ return nullptr != mSquare;}
     inline bool isEnemy( ChessFigure* f){ return f->isWhite() != isWhite(); }
 
     virtual void updateAvailablePositions() = 0;
     ChessSquare* closestAvailableSquare(ChessSquare* toSquare);
     ChessSquare* closestAvailableSquare(const QPointF &toPoint);
+    inline bool hasAvailablePositions(){return mAvailablePositions.length() > 0; }
 
     inline bool isOnAvailablePositionsList(ChessSquare* toSquare) {
         return mAvailablePositions.contains(toSquare);

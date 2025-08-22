@@ -19,11 +19,12 @@ protected:
 public:
     ChessElement(ChessBoard* b);
     inline bool isWhite(){ return mIsWhite; }
-    virtual void changeFont(const QFont &fnt) { mFont = fnt; };
+    virtual void changeFont(const QFont &fnt) { mFont = fnt; update(); };
     inline QGraphicsSimpleTextItem* text() { return mText; }
     inline QGraphicsSimpleTextItem* textAlt() { return mTextAlt; }
     inline const QString& abbr(){ return mAbbr; } ;
     virtual void update() = 0;
+    void blink(bool is);
 };
 
 #endif // CHESSELEMENT_H

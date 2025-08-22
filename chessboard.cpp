@@ -11,6 +11,8 @@
 #include "figureknight.h"
 #include "figurepawn.h"
 
+#define STATUS_BLINK_INTERVAL 500
+
 void ChessBoard::clearAvailableSquare()
 {
     if( mActiveFigureAvailableSquare ) {
@@ -87,6 +89,10 @@ ChessBoard::ChessBoard(QObject *parent, QColor blackColor)
     }
 
     settleBoard();
+
+
+    connect( &mTimerBlink, &QTimer::timeout, this, &ChessBoard::onBlink );
+    mTimerBlink.start(STATUS_BLINK_INTERVAL);
 }
 
 void ChessBoard::setFont(const QFont &fnt)
@@ -182,11 +188,11 @@ ChessSquare *ChessBoard::pointToSquare(QPointF pt)
     int x = (pt.x() - offset.x()) / mSquareSide;
     int y = (pt.y() - offset.y()) / mSquareSide;
 
-    if(x >= CHESS_SIDE_SQUARES) {
+    if( 0 > x || x >= CHESS_SIDE_SQUARES) {
         return nullptr;
     }
 
-    if(y >= CHESS_SIDE_SQUARES) {
+    if(0 > y || y >= CHESS_SIDE_SQUARES) {
         return nullptr;
     }
 
@@ -243,6 +249,8 @@ void ChessBoard::onFigurePick(DraggableRect *dr, QPointF pos)
     mActiveFigure = static_cast<ChessFigure*>(dr);
     // qDebug() << "Figure pick:" << mActiveFigure->abbr() << pos;
     mActiveFigure->updateAvailablePositions();
+    mActiveFigure->square()->setStatusFigure();
+    mIsBlink = true;
 }
 
 void ChessBoard::onFigureMove(DraggableRect *dr, QPointF pos)
@@ -282,6 +290,8 @@ void ChessBoard::onFigureDrop(DraggableRect *dr, QPointF pos)
         return;
     }
 
+    mActiveFigure->square()->clearStatus();
+
     ChessSquare* newSquare = pointToSquare(pos);
 
     if( !newSquare || !mActiveFigure->isOnAvailablePositionsList(newSquare) ) {
@@ -294,4 +304,15 @@ void ChessBoard::onFigureDrop(DraggableRect *dr, QPointF pos)
     clearAvailableSquare();
 
     // qDebug() << "Figure drop:" << f->abbr() << pos;
+}
+
+void ChessBoard::onBlink()
+{
+    for( auto y = 0; y < CHESS_SIDE_SQUARES; y ++) {
+        for( auto x = 0; x < CHESS_SIDE_SQUARES; x ++) {
+            mSquares[y][x]->blink(mIsBlink);
+        }
+    }
+
+    mIsBlink = !mIsBlink;
 }
