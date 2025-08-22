@@ -283,25 +283,18 @@ ChessFigure * ChessBoard::move(ChessFigure *f, ChessSquare *toSquare, bool isRec
     return targetFigure;
 }
 
-ChessFigure* ChessBoard::playRandomMove(bool withWhites, bool isAnimated)
+ChessFigure *ChessBoard::selectRandomFigure(bool withWhites)
 {
-    auto rnd = [](int maxVal) {
-        return maxVal * rand() / RAND_MAX;
-    };
-
     int availableFiguresCount = CHESS_FIGURES_TEAM_COUNT -
                                 (withWhites ? mWhitePrisoners.count() : mBlackPrisoners.count());
 
-    int rndIndex = rnd(availableFiguresCount);
+    int rndIndex = (availableFiguresCount - 1) * rand() / RAND_MAX;
 
     QVector<ChessFigure*> &figures = withWhites ? mFigures[0] : mFigures[1];
 
-    bool moveCompleted = false;
-    ChessFigure* targetHit = nullptr;
-    while( !moveCompleted ) {
+    ChessFigure* selFigure = figures[rndIndex];
 
-        ChessFigure* selFigure = figures[rndIndex];
-
+    while(1) {
         if( !selFigure->playing() || !selFigure->updateAvailablePositions(false) ) {
             rndIndex ++;
             if( rndIndex >= CHESS_FIGURES_TEAM_COUNT) {
@@ -310,12 +303,32 @@ ChessFigure* ChessBoard::playRandomMove(bool withWhites, bool isAnimated)
             continue;
         }
 
+        break;
+    }
+
+    return selFigure;
+}
+
+
+void ChessBoard::playAnimatedComputerMove(ChessFigure* fig, ChessSquare* sq)
+{
+    mComputerMove = Move(fig, sq);
+    QPropertyAnimation* anim = fig->animateToPosition(sq->pos());
+    mIsWaitComputerMove = true;
+    connect(anim, &QPropertyAnimation::finished, this, &ChessBoard::onComputerPlayAnimEnd );
+}
+
+ChessFigure* ChessBoard::playRandomMove(bool isWhite, bool isAnimated)
+{
+    bool moveCompleted = false;
+    ChessFigure* targetHit = nullptr;
+    while( !moveCompleted ) {
+
+        ChessFigure* selFigure = selectRandomFigure(isWhite);
         ChessSquare* rndSquare = selFigure->randomAvailablePosition();
+
         if( isAnimated ) {
-            mComputerMove = Move(selFigure, rndSquare);
-            QPropertyAnimation* anim = selFigure->animateToPosition(rndSquare->pos());
-            mIsWaitComputerMove = true;
-            connect(anim, &QPropertyAnimation::finished, this, &ChessBoard::onComputerPlayAnimEnd );
+            playAnimatedComputerMove(selFigure, rndSquare);
         }else {
             targetHit = move(selFigure, rndSquare);
             selFigure->update();

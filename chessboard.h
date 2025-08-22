@@ -61,6 +61,8 @@ class ChessBoard : public QGraphicsScene
     bool mIsWhiteEnabledPicking = true;
     bool mIsBlackEnabledPicking = true;
 
+    void playAnimatedComputerMove(ChessFigure *fig, ChessSquare *sq);
+
 public:
     explicit ChessBoard(QObject *parent,
                         QColor blackColor = Qt::black,
@@ -81,7 +83,8 @@ public:
     QColor groundColor(){ return mColorGr; }
     QColor selColor(){ return mColorSel; }
 
-    ChessFigure *playRandomMove(bool withWhites , bool isAnimated = false);
+    ChessFigure* selectRandomFigure(bool withWhites);
+    ChessFigure *playRandomMove(bool isWhite , bool isAnimated = false);
     bool simulate();
     void replayReset(){ settleBoard(false); mCurrentMove = 0; }
     inline int replayCurrentMove(){ return mCurrentMove; }
