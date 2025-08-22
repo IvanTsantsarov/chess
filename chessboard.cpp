@@ -162,6 +162,8 @@ void ChessBoard::settleBoard(bool isClearMoves)
 {
     if( isClearMoves ) {
         mMoves.clear();
+        mWhitePrisoners.clear();
+        mBlackPrisoners.clear();
     }
 
     // clear squares
@@ -288,25 +290,18 @@ ChessFigure *ChessBoard::selectRandomFigure(bool withWhites)
     int availableFiguresCount = CHESS_FIGURES_TEAM_COUNT -
                                 (withWhites ? mWhitePrisoners.count() : mBlackPrisoners.count());
 
-    int rndIndex = (availableFiguresCount - 1) * rand() / RAND_MAX;
 
     QVector<ChessFigure*> &figures = withWhites ? mFigures[0] : mFigures[1];
-
-    ChessFigure* selFigure = figures[rndIndex];
-
-    while(1) {
-        if( !selFigure->playing() || !selFigure->updateAvailablePositions(false) ) {
-            rndIndex ++;
-            if( rndIndex >= CHESS_FIGURES_TEAM_COUNT) {
-                rndIndex = 0;
-            }
-            continue;
+    QVector<ChessFigure*> availableFigures;
+    availableFigures.reserve(availableFiguresCount);
+    foreach(ChessFigure* f, figures) {
+        if( f->playing() ) {
+            availableFigures.append(f);
         }
-
-        break;
     }
 
-    return selFigure;
+    int rndIndex = (availableFiguresCount - 1) * rand() / RAND_MAX;
+    return availableFigures[rndIndex];
 }
 
 
@@ -325,6 +320,10 @@ ChessFigure* ChessBoard::playRandomMove(bool isWhite, bool isAnimated)
     while( !moveCompleted ) {
 
         ChessFigure* selFigure = selectRandomFigure(isWhite);
+        if( !selFigure->updateAvailablePositions(false) ) {
+            continue;
+        }
+
         ChessSquare* rndSquare = selFigure->randomAvailablePosition();
 
         if( isAnimated ) {
@@ -333,6 +332,8 @@ ChessFigure* ChessBoard::playRandomMove(bool isWhite, bool isAnimated)
             targetHit = move(selFigure, rndSquare);
             selFigure->update();
         }
+
+        qApp->processEvents();
 
         moveCompleted = true;
     }

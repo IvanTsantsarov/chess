@@ -138,7 +138,7 @@ void MainWindow::on_btnPlay_toggled(bool checked)
     while( ui->btnPlay->isChecked() ) {
         bool isWhites = true;
         ui->listLog->clear();
-        mBoard->settleBoard(true);
+        mBoard->settleBoard();
         mBoard->enableFiguresPicking(false, false);
         bool isFinished = false;
         while(!isFinished) {
