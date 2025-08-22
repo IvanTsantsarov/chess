@@ -11,16 +11,17 @@ class ChessElement
 protected:
     bool mIsWhite = false;
     QFont mFont;
-    QGraphicsSimpleTextItem* mText1 = nullptr;
-    QGraphicsSimpleTextItem* mText2 = nullptr;
+    QGraphicsSimpleTextItem* mText = nullptr;
+    QGraphicsSimpleTextItem* mTextAlt = nullptr;
+    QGraphicsSimpleTextItem* mStatus = nullptr;
     QString mAbbr;
     ChessBoard* mBoard = nullptr;
 public:
     ChessElement(ChessBoard* b);
     inline bool isWhite(){ return mIsWhite; }
-    virtual void setFont(const QFont &fnt) { mFont = fnt; };
-    inline QGraphicsSimpleTextItem* text() { return mText1; }
-    inline QGraphicsSimpleTextItem* textAlt() { return mText2; }
+    virtual void changeFont(const QFont &fnt) { mFont = fnt; };
+    inline QGraphicsSimpleTextItem* text() { return mText; }
+    inline QGraphicsSimpleTextItem* textAlt() { return mTextAlt; }
     inline const QString& abbr(){ return mAbbr; } ;
     virtual void update() = 0;
 };

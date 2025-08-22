@@ -4,6 +4,7 @@
 #include <QString>
 #include <QList>
 #include "chesselement.h"
+#include "draggablerect.h"
 
 class ChessSquare;
 
@@ -12,7 +13,7 @@ class ChessSquare;
 typedef QList<ChessSquare*> ChessPositions;
 
 
-class ChessFigure: public ChessElement
+class ChessFigure: public ChessElement, public DraggableRect
 {
 
 public:
@@ -26,27 +27,39 @@ public:
     } Type;
 
 private:
-    Type mType;
-    int mIndex = 0;
     ChessSquare* mSquare = nullptr;
 
 protected:
+    Type mType;
+    int mIndex = 0;
+
     void availablePositionsIncremental(ChessPositions& positions, int dx, int dy);
     void availableDiagonals(ChessPositions& positions);
     void availableStraights(ChessPositions& positions);
+    ChessPositions mAvailablePositions;
 
 public:
     ChessFigure(ChessBoard *b, Type t, bool isW, int i = 0 );
     void update();
     inline ChessSquare* square(){ return mSquare; }
-
+    inline QChar abbrColor() { return mIsWhite ? 'W' : 'B'; }
 
     void settle(ChessSquare* s);
-    void setFont(const QFont &fnt);
+    void exit();
+
+    void changeFont(const QFont &fnt);
     inline bool playing(){ return nullptr != mSquare;}
     inline bool isEnemy( ChessFigure* f){ return f->isWhite() != isWhite(); }
 
-    virtual ChessPositions availablePositions() = 0;
+    virtual void updateAvailablePositions() = 0;
+    ChessSquare* closestAvailableSquare(ChessSquare* toSquare);
+    ChessSquare* closestAvailableSquare(const QPointF &toPoint);
+
+    inline bool isOnAvailablePositionsList(ChessSquare* toSquare) {
+        return mAvailablePositions.contains(toSquare);
+    }
+
+
 };
 
 #endif // CHESSFIGURE_H

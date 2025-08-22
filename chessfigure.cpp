@@ -48,46 +48,83 @@ void ChessFigure::availableStraights(ChessPositions &positions)
 }
 
 ChessFigure::ChessFigure(ChessBoard* b, Type t, bool isW , int i) :
-    ChessElement(b), mType(t), mIndex(i)
+    ChessElement(b),
+    DraggableRect( QChar(isW ? WHITE_KING_UNICODE + static_cast<int>(t): WHITE_KING_UNICODE + static_cast<int>(t) + FIGURE_TYPES_COUNT)),
+    mType(t), mIndex(i)
 {
     mIsWhite = isW;
-    int code = WHITE_KING_UNICODE + static_cast<int>(t);
-    if( !mIsWhite ) {
-        code += FIGURE_TYPES_COUNT;
-    }
-
-    mText1 = new QGraphicsSimpleTextItem(QChar(code));
-
-    QChar color = mIsWhite ? 'W' : 'B';
-
-    switch (mType) {
-    case Type::King: mAbbr = QString( "%1%2" ).arg(color).arg('K'); break;
-    case Type::Queen: mAbbr = QString( "%1%2" ).arg(color).arg('Q');  break;
-    case Type::Rook: mAbbr = QString( "%1%2%3" ) .arg(color).arg('R').arg(mIndex); break;
-    case Type::Bishop: mAbbr = QString( "%1%2%3" ) .arg(color).arg('B').arg(mIndex); break;
-    case Type::Knight: mAbbr = QString( "%1%2%3" ) .arg(color).arg('K').arg(mIndex); break;
-    case Type::Pawn: mAbbr = QString( "%1%2%3" ) .arg(color).arg('P').arg(mIndex); break;
-    }
-
-
-    // Make it draggable
-    mText1->setFlag(QGraphicsItem::ItemIsMovable, true);
-
-    // Optional: allow selection with mouse
-    mText1->setFlag(QGraphicsItem::ItemIsSelectable, true);
+    mBoard->addItem(this); // add to the scene
 }
 
 void ChessFigure::settle(ChessSquare *s)
 {
     mSquare = s;
     s->setFigure(this);
+
+    setVisible(true);
+
+    if( mText ) {
+        mText->setVisible(true);
+    }
+
+    if( mTextAlt ) {
+        mTextAlt->setVisible(true);
+    }
+
     update();
 }
 
-void ChessFigure::setFont(const QFont &fnt)
+void ChessFigure::exit()
 {
-    ChessElement::setFont(fnt);
+    mSquare->setFigure(nullptr);
+    mSquare = nullptr;
+
+    setVisible(false);
+
+    if( mText ) {
+        mText->setVisible(false);
+    }
+
+    if( mTextAlt ) {
+        mTextAlt->setVisible(false);
+    }
+}
+
+
+void ChessFigure::changeFont(const QFont &fnt)
+{
+    ChessElement::changeFont(fnt);
     update();
+}
+
+ChessSquare *ChessFigure::closestAvailableSquare(ChessSquare *toSquare)
+{
+    ChessSquare *closestSquare = nullptr;
+    int minDistance = INT_MAX;
+    foreach(ChessSquare* s, mAvailablePositions) {
+        int d = s->distanceSqared(toSquare);
+        if( d < minDistance ) {
+            closestSquare = s;
+            minDistance = d;
+        }
+    }
+
+    return closestSquare;
+}
+
+ChessSquare *ChessFigure::closestAvailableSquare(const QPointF& toPoint)
+{
+    ChessSquare *closestSquare = nullptr;
+    float minDistance = static_cast<float>(INT_MAX);
+    foreach(ChessSquare* s, mAvailablePositions) {
+        float d = s->distanceSqared(toPoint);
+        if( d < minDistance ) {
+            closestSquare = s;
+            minDistance = d;
+        }
+    }
+
+    return closestSquare;
 }
 
 void ChessFigure::update()
@@ -95,9 +132,12 @@ void ChessFigure::update()
     if( mSquare ) {
         QRectF r = mSquare->rect();
         float h = r.height();
+        if( h < 0 ) {
+            return;
+        }
         mFont.setPixelSize(h);
-        mText1->setFont( mFont );
-        mText1->setPos(r.topLeft());
+        DraggableRect::setFont( mFont );
+        setPos(r.topLeft());
     }
 }
 

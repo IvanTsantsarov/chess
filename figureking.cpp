@@ -3,55 +3,50 @@
 
 FigureKing::FigureKing(ChessBoard *b, bool isW) : ChessFigure(b, ChessFigure::King, isW )
 {
-
+    mAbbr = QString( "%1%2" ).arg(abbrColor()).arg('K');
 }
 
-ChessPositions FigureKing::availablePositions()
+void FigureKing::updateAvailablePositions()
 {
-    if( !playing()) {
-        return ChessPositions();
-    }
+    mAvailablePositions.clear();
 
-    ChessPositions positions;
     ChessSquare* s = square()->uleft();
     if( s && s->available(this) ) {
-        positions.append(s);
+        mAvailablePositions.append(s);
     }
 
     s = square()->uright();
     if( s && s->available(this) ) {
-        positions.append(s);
+        mAvailablePositions.append(s);
     }
 
     s = square()->dleft();
     if( s && s->available(this) ) {
-        positions.append(s);
+        mAvailablePositions.append(s);
     }
 
     s = square()->dright();
     if( s && s->available(this) ) {
-        positions.append(s);
+        mAvailablePositions.append(s);
     }
 
     s = square()->up();
     if( s && s->available(this) ) {
-        positions.append(s);
+        mAvailablePositions.append(s);
     }
 
     s = square()->down();
     if( s && s->available(this) ) {
-        positions.append(s);
+        mAvailablePositions.append(s);
     }
 
     s = square()->left();
     if( s && s->available(this) ) {
-        positions.append(s);
+        mAvailablePositions.append(s);
     }
 
     s = square()->right();
     if( s && s->available(this) ) {
-        positions.append(s);
+        mAvailablePositions.append(s);
     }
-
-    return positions;
 }

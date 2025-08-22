@@ -7,7 +7,7 @@ class FigureKing : public ChessFigure
 {
 public:
     FigureKing(ChessBoard *b, bool isW);
-    ChessPositions availablePositions();
+    void updateAvailablePositions();
 };
 
 #endif // FIGUREKING_H

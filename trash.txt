@@ -1,0 +1,8 @@
+switch (mType) {
+case Type::King: break;
+case Type::Queen: break;
+case Type::Rook: break;
+case Type::Bishop: break;
+case Type::Knight: break;
+case Type::Pawn: break;
+}

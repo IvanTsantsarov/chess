@@ -7,7 +7,7 @@ class FigureRook : public ChessFigure
 {
 public:
     FigureRook(ChessBoard *b, bool isW, int index);
-    ChessPositions availablePositions();
+    void updateAvailablePositions();
 
 };
 

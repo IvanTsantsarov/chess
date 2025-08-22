@@ -3,12 +3,12 @@
 
 FigureKnight::FigureKnight(ChessBoard *b, bool isW, int index) : ChessFigure(b, ChessFigure::Knight, isW, index )
 {
-
+    mAbbr = QString( "%1%2%3" ) .arg(abbrColor()).arg('K').arg(mIndex ? 'R' : 'L');
 }
 
-ChessPositions FigureKnight::availablePositions()
+void FigureKnight::updateAvailablePositions()
 {
-    ChessPositions positions;
+    mAvailablePositions.clear();
     ChessSquare *s = nullptr;
     ChessSquare *sjmp = nullptr;
 
@@ -19,13 +19,13 @@ ChessPositions FigureKnight::availablePositions()
         if( s ) {
 
             sjmp = s->left();
-            if( sjmp->available(this) ) {
-                positions.append(sjmp);
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
             }
 
             sjmp = s->right();
-            if( sjmp->available(this) ) {
-                positions.append(sjmp);
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
             }
         }
     }
@@ -37,13 +37,13 @@ ChessPositions FigureKnight::availablePositions()
         if( s ) {
 
             sjmp = s->left();
-            if( sjmp->available(this) ) {
-                positions.append(sjmp);
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
             }
 
             sjmp = s->right();
-            if( sjmp->available(this) ) {
-                positions.append(sjmp);
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
             }
         }
     }
@@ -55,13 +55,13 @@ ChessPositions FigureKnight::availablePositions()
         s = s->left();
         if( s ) {
             sjmp = s->up();
-            if( sjmp->available(this) ) {
-                positions.append(sjmp);
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
             }
 
             sjmp = s->down();
-            if( sjmp->available(this) ) {
-                positions.append(sjmp);
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
             }
         }
     }
@@ -73,17 +73,14 @@ ChessPositions FigureKnight::availablePositions()
         if( s ) {
 
             sjmp = s->up();
-            if( sjmp->available(this) ) {
-                positions.append(sjmp);
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
             }
 
             sjmp = s->down();
-            if( sjmp->available(this) ) {
-                positions.append(sjmp);
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
             }
-
         }
     }
-
-    return positions;
 }

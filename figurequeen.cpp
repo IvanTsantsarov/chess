@@ -2,13 +2,12 @@
 
 FigureQueen::FigureQueen(ChessBoard *b, bool isW) : ChessFigure(b, ChessFigure::Queen, isW )
 {
-
+    mAbbr = QString( "%1%2" ).arg(abbrColor()).arg('Q');
 }
 
-ChessPositions FigureQueen::availablePositions()
+void FigureQueen::updateAvailablePositions()
 {
-    ChessPositions positions;
-    availableDiagonals(positions);
-    availableStraights(positions);
-    return positions;
+    mAvailablePositions.clear();
+    availableDiagonals(mAvailablePositions);
+    availableStraights(mAvailablePositions);
 }

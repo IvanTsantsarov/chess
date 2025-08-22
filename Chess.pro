@@ -14,6 +14,7 @@ SOURCES += \
     chessfigure.cpp \
     chesssquare.cpp \
     chessview.cpp \
+    draggablerect.cpp \
     figurebishop.cpp \
     figureking.cpp \
     figureknight.cpp \
@@ -30,6 +31,7 @@ HEADERS += \
     chessfigure.h \
     chesssquare.h \
     chessview.h \
+    draggablerect.h \
     figurebishop.h \
     figureking.h \
     figureknight.h \
@@ -45,3 +47,6 @@ FORMS += \
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
+
+DISTFILES += \
+    trash.txt

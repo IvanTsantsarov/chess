@@ -13,7 +13,8 @@ class ChessFigure;
 
 class ChessSquare : public ChessElement
 {
-    int mX = 0, mY = 0;
+    const int mX;
+    const int mY;
     QGraphicsRectItem* mItem = nullptr;
     ChessFigure* mFigure = nullptr;
     QChar mAbbrH, mAbbrV;
@@ -51,6 +52,15 @@ public:
 
     bool attackable(ChessFigure* byFigure);
     bool available(ChessFigure *forFigure);
+
+    void clearStatus();
+    void setStatusStrike();
+    void setStatusDrop();
+    void setStatusForbidden();
+    void desideStatus(ChessFigure* pretendingFigure);
+    QPointF center();
+    int distanceSqared(ChessSquare* toSquare);
+    float distanceSqared(const QPointF& pt);
 };
 
 #endif // CHESSSQUARE_H

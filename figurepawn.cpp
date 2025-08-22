@@ -2,49 +2,45 @@
 #include "chesssquare.h"
 
 FigurePawn::FigurePawn(ChessBoard *b, bool isW, int index) : ChessFigure(b, ChessFigure::Pawn, isW, index )
-{}
-
-ChessPositions FigurePawn::availablePositions()
 {
-    if( !playing()) {
-        return ChessPositions();
-    }
+    mAbbr = QString( "%1%2%3" ) .arg(abbrColor()).arg('P').arg(mIndex + 1);
+}
 
-    ChessPositions positions;
+void FigurePawn::updateAvailablePositions()
+{
+    mAvailablePositions.clear();
     ChessSquare *s = nullptr;
 
     if( isWhite() ) {
         s = square()->uleft();
-        if( s->attackable(this) ) {
-            positions.append(s);
+        if( s && s->attackable(this) ) {
+            mAvailablePositions.append(s);
         }
 
         s = square()->uright();
-        if( s->attackable(this) ) {
-            positions.append(s);
+        if( s && s->attackable(this) ) {
+            mAvailablePositions.append(s);
         }
 
         s = square()->up();
-        if( s->isEmpty() ) {
-            positions.append(s);
+        if( s && s->isEmpty() ) {
+            mAvailablePositions.append(s);
         }
 
     }else{
         s = square()->dleft();
-        if( s->attackable(this) ) {
-            positions.append(s);
+        if( s && s->attackable(this) ) {
+            mAvailablePositions.append(s);
         }
 
         s = square()->dright();
-        if( s->attackable(this) ) {
-            positions.append(s);
+        if( s && s->attackable(this) ) {
+            mAvailablePositions.append(s);
         }
 
         s = square()->down();
-        if( s->isEmpty() ) {
-            positions.append(s);
+        if( s && s->isEmpty() ) {
+            mAvailablePositions.append(s);
         }
-
-        return positions;
     }
 }

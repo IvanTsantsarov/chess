@@ -5,6 +5,10 @@
 #include <QGraphicsItem>
 #include <QGraphicsScene>
 
+QString u8str(uint symbol) {
+    return QString::fromUcs4(&symbol, 1);
+}
+
 ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
     ChessElement(b),
     mX(x), mY(y)
@@ -19,28 +23,33 @@ ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
     mAbbr = QString("%1%2").arg(mAbbrH).arg(mAbbrV);
 
     if( mY == (CHESS_SIDE_SQUARES-1)) {
-        mText1 = new QGraphicsSimpleTextItem(mAbbrH);
-        mBoard->addItem(mText1);
+        mText = new QGraphicsSimpleTextItem(mAbbrH);
+        mBoard->addItem(mText);
     }
 
     if( !mX ) {
-        mText2 = new QGraphicsSimpleTextItem(mAbbrV);
-        mBoard->addItem(mText2);
+        mTextAlt = new QGraphicsSimpleTextItem(mAbbrV);
+        mBoard->addItem(mTextAlt);
     }
+
+    mStatus = new QGraphicsSimpleTextItem();
+    mBoard->addItem(mStatus);
 }
 
 void ChessSquare::resize(int x, int y, int sz) {
     mItem->setRect(x, y, sz, sz);
 
-    if( mText1 ) {
-        QSizeF bb = mText1->boundingRect().size();
-        mText1->setPos(x + sz - bb.width(), y + sz - bb.height());
+    if( mText ) {
+        QSizeF bb = mText->boundingRect().size();
+        mText->setPos(x + sz - bb.width(), y + sz - bb.height());
     }
 
-    if( mText2 ) {
-        QSizeF bb = mText2->boundingRect().size();
-        mText2->setPos(x, y);
+    if( mTextAlt ) {
+        // QSizeF bb = mTextAlt->boundingRect().size();
+        mTextAlt->setPos(x, y);
     }
+
+    mStatus->setPos(x, y);
 }
 
 QRectF ChessSquare::rect()
@@ -69,4 +78,55 @@ bool ChessSquare::attackable(ChessFigure *byFigure)
 bool ChessSquare::available(ChessFigure *forFigure)
 {
     return isEmpty() || attackable(forFigure);
+}
+
+void ChessSquare::clearStatus()
+{
+    mStatus->setText("");
+}
+
+void ChessSquare::setStatusStrike()
+{
+    mStatus->setText(u8str(0x1F3AF));
+}
+
+void ChessSquare::setStatusDrop()
+{
+    mStatus->setText(u8str(0x1F78B));
+}
+
+void ChessSquare::setStatusForbidden()
+{
+    mStatus->setText(u8str(0x1F6C7));
+}
+
+void ChessSquare::desideStatus(ChessFigure *pretendingFigure)
+{
+    if( mFigure ) {
+        if( mFigure->isEnemy(pretendingFigure) ) {
+            setStatusStrike();
+        }else {
+            setStatusForbidden();
+        }
+    }else {
+        setStatusDrop();
+    }
+}
+
+QPointF ChessSquare::center()
+{
+    return rect().center();
+}
+
+int ChessSquare::distanceSqared(ChessSquare *toSquare)
+{
+    int dx = mX - toSquare->mX;
+    int dy = mY - toSquare->mY;
+    return dx*dx + dy*dy;
+}
+
+float ChessSquare::distanceSqared(const QPointF &pt)
+{
+    QPointF d = center() - pt;
+    return d.x()*d.x() + d.y()*d.y();
 }
