@@ -44,7 +44,7 @@ public:
     inline ChessSquare* square(){ return mSquare; }
     inline QChar abbrColor() { return mIsWhite ? 'W' : 'B'; }
 
-    void settle(ChessSquare* s);
+    void settle(ChessSquare* onSquare);
     void exit();
 
     inline bool playing(){ return nullptr != mSquare;}
@@ -58,6 +58,8 @@ public:
     inline bool isOnAvailablePositionsList(ChessSquare* toSquare) {
         return mAvailablePositions.contains(toSquare);
     }
+
+    void animateToPosition(QPointF pt);
 
 
 };

@@ -1,4 +1,5 @@
 #include <QGraphicsSimpleTextItem>
+#include <QPropertyAnimation>
 #include <QFont>
 
 #include "chessfigure.h"
@@ -60,11 +61,8 @@ ChessFigure::ChessFigure(ChessBoard* b, Type t, bool isW , int i) :
     setPen(!mIsWhite ? QPen(Qt::white) : QPen(Qt::black) );
 }
 
-void ChessFigure::settle(ChessSquare *s)
+void ChessFigure::settle(ChessSquare *onSquare)
 {
-    mSquare = s;
-    s->setFigure(this);
-
     setVisible(true);
 
     if( mText ) {
@@ -74,6 +72,9 @@ void ChessFigure::settle(ChessSquare *s)
     if( mTextAlt ) {
         mTextAlt->setVisible(true);
     }
+
+    mSquare = onSquare;
+    onSquare->setFigure(this);
 
     update();
 }
@@ -124,12 +125,22 @@ ChessSquare *ChessFigure::closestAvailableSquare(const QPointF& toPoint)
     return closestSquare;
 }
 
+void ChessFigure::animateToPosition(QPointF pt)
+{
+    QPropertyAnimation* anim = new QPropertyAnimation(this, "pos");
+    anim->setDuration(400);
+    anim->setEasingCurve(QEasingCurve::Type::OutQuart);
+    anim->setStartValue(pos());
+    anim->setEndValue(pt);
+    anim->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
 void ChessFigure::update()
 {
     if( mSquare ) {
         QRectF r = mSquare->rect();
         float h = r.height();
-        if( h < 0 ) {
+        if( h <= 0 ) {
             return;
         }
         mFont.setPixelSize(h);

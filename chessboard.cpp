@@ -11,7 +11,7 @@
 #include "figureknight.h"
 #include "figurepawn.h"
 
-#define STATUS_BLINK_INTERVAL 500
+#define STATUS_BLINK_INTERVAL 200
 
 void ChessBoard::clearAvailableSquare()
 {
@@ -87,9 +87,6 @@ ChessBoard::ChessBoard(QObject *parent, QColor blackColor)
 
         mFigures.append(teamFigures);
     }
-
-    settleBoard();
-
 
     connect( &mTimerBlink, &QTimer::timeout, this, &ChessBoard::onBlink );
     mTimerBlink.start(STATUS_BLINK_INTERVAL);
@@ -262,7 +259,7 @@ void ChessBoard::onFigureMove(DraggableRect *dr, QPointF pos)
         return;
     }
 
-    ChessSquare* currentSquare = pointToSquare(pos);
+    ChessSquare* currentSquare = pointToSquare(dr->center());
     if( !currentSquare ) {
         clearAvailableSquare();
         return;
@@ -295,7 +292,7 @@ void ChessBoard::onFigureDrop(DraggableRect *dr, QPointF pos)
     ChessSquare* newSquare = pointToSquare(pos);
 
     if( !newSquare || !mActiveFigure->isOnAvailablePositionsList(newSquare) ) {
-        move( mActiveFigure, mActiveFigure->square() );
+        mActiveFigure->animateToPosition(mActiveFigure->square()->pos());
     }else {
         move( mActiveFigure, newSquare );
     }

@@ -14,10 +14,9 @@ void ChessSquare::update()
 {
     QRectF r = rect();
     float h = r.height();
-    if( h < 0 ) {
+    if( h <= 0 ) {
         return;
     }
-
     QFont newFont = mFont;
     newFont.setPixelSize(h/3);
     mStatus->setFont( newFont );
@@ -161,6 +160,11 @@ void ChessSquare::desideStatus(ChessFigure *pretendingFigure)
 QPointF ChessSquare::center()
 {
     return rect().center();
+}
+
+QPointF ChessSquare::pos()
+{
+    return rect().topLeft();
 }
 
 int ChessSquare::distanceSqared(ChessSquare *toSquare)

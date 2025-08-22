@@ -9,25 +9,21 @@ class QGraphicsSceneMouseEvent;
 class DraggableRect : public QObject, public QGraphicsSimpleTextItem
 {
     Q_OBJECT
+    Q_PROPERTY(QPointF pos READ pos WRITE setPos)
 public:
-    DraggableRect(const QString& txt) : QGraphicsSimpleTextItem(txt) {
-        setFlag(QGraphicsItem::ItemIsMovable);
+    DraggableRect(const QString& txt);
 
-        // Make it draggable
-        setFlag(QGraphicsItem::ItemIsMovable, true);
+    QPointF center();
 
-        // Optional: allow selection with mouse (eith dashed line)
-        //setFlag(QGraphicsItem::ItemIsSelectable, false);
-
-        // hide dashed line
-        //setFlag(QGraphicsItem::ItemIsFocusable, false);
-
-    }
+    QPointF pos() const { return QGraphicsSimpleTextItem::pos(); }
+    void setPos(const QPointF &p) { QGraphicsSimpleTextItem::setPos(p); }
 
 signals:
     void dragStarted(DraggableRect* obj, QPointF pos);
     void dragMoving(DraggableRect* obj, QPointF pos);
     void dragEnded(DraggableRect* obj, QPointF pos);
+
+
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent *event) override;

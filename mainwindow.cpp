@@ -55,6 +55,7 @@ bool MainWindow::event(QEvent *event)
 void MainWindow::showEvent(QShowEvent *event)
 {
     updateSize();
+    mBoard->settleBoard();
 }
 
 void MainWindow::resizeEvent(QResizeEvent *event)

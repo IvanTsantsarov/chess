@@ -60,6 +60,7 @@ public:
     void setStatusFigure();
     void desideStatus(ChessFigure* pretendingFigure);
     QPointF center();
+    QPointF pos();
     int distanceSqared(ChessSquare* toSquare);
     float distanceSqared(const QPointF& pt);
 
