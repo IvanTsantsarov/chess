@@ -2,6 +2,7 @@
 #define LOGIC_H
 
 #include <cstdint>
+#include <cstring>
 #include "chessdefines.h"
 
 
@@ -62,11 +63,10 @@ typedef enum LogicIndex {
 #define IS_FULL(__sq__) ( (__sq__) & FLAG_FULL)
 #define IS_EMPTY(__sq__) (!IS_FULL(__sq__))
 #define IS_BLACK(__sq__) (__sq__ & FLAG_BLACK)
+#define ARE_ENEMIES(__sql__, __sqr__) (IS_BLACK(__sql__) != IS_BLACK(__sqr__))
 #define IS_WHITE(__sq__) (!IS_BLACK(__sq__))
 #define SQ_ROLE(__sq__) ((__sq__) & 0x7)
-#define POS_INDEX(__x__, __y__) ((__y__ << 3) | __x__)
-
-#define SOMETHING_IDX(__x__, __y__) ( (((__x__) & 0x7) << 1) | (((__x__) & 0x7) << 4)
+#define POS_TO_INDEX(__x__, __y__) (( (__y__) << 3) | __x__)
 
 #define POS_X(__pos__) (((__pos__) & 0xE) >> 1)
 #define POS_Y(__pos__) (((__pos__) & 0x70) >> 4)
@@ -74,24 +74,24 @@ typedef enum LogicIndex {
 FigureRole roleByIndex(LogicIndex idx);
 
 typedef uint16_t LogicMove;
-#define MV_FROM(__mv__) (__mv__ >> 8)
-#define MV_TO(__mv__) (__mv__ & 0xFF)
+#define MV_SQUARE(__mv__) (__mv__ >> 8)
+#define MV_FIGURE(__mv__) (__mv__ & 0xFF)
+#define MV_CREATE(__fig__,__sq__) ( (__fig__) | ((__sq__) << 8) )
+
 
 struct LogicFigures {
     LogicSquare mArray[CHESS_FIGURES_COUNT];
 
     inline LogicSquare& operator[](LogicSquare idx){ return mArray[idx]; }
+    inline LogicSquare& at(LogicSquare idx){ return mArray[idx]; }
 
-
-    inline void settle(LogicSquare x, LogicSquare y, LogicIndex idx) {
-        mArray[idx] = POS_INDEX(x, y) | FLAG_FULL;
+    LogicFigures(LogicFigures* figures, LogicMove mv) {
+        memcpy( mArray, figures->mArray, sizeof(mArray) );
+        LogicSquare figureIdx = MV_FIGURE(mv);
+        mArray[figureIdx] = MV_SQUARE(mv);
     }
 
-    inline void exit(LogicRole role) {
-        mArray[role] &= ~FLAG_FULL;
-    }
-
-    void settleAll() {
+    LogicFigures() {
         // nobbles
         for( auto x = 0; x < CHESS_SIDE_SQUARES;  x++) {
             settle(x, 0, static_cast<LogicIndex>(x + LogicIndex::WRL) );
@@ -103,22 +103,25 @@ struct LogicFigures {
             settle(x, 6, static_cast<LogicIndex>(x + LogicRole::BP1) );
         }
     }
+
+    inline void settle(LogicSquare x, LogicSquare y, LogicIndex idx) {
+        mArray[idx] = POS_TO_INDEX(x, y) | FLAG_FULL;
+    }
+
+    inline void exit(LogicRole role) {
+        mArray[role] &= ~FLAG_FULL;
+    }
 };
+
 
 struct LogicBoard {
     LogicSquare mSquares[CHESS_ALL_SQUARES];
     int mStartMoves = 0, mEndMoves = 0;
     LogicBoard();
-    LogicBoard(LogicFigures &figures);
+    LogicBoard(LogicFigures* figures);
     void clear();
     inline LogicSquare& operator[](LogicSquare idx){ return mSquares[idx]; }
-    inline LogicSquare at(LogicSquare x, LogicSquare y){ return mSquares[POS_INDEX(x, y)]; }
-    inline void move(LogicMove mv)
-    {
-        LogicSquare& from = mSquares[MV_FROM(mv)];
-        mSquares[MV_TO(mv)] = from;
-        from = 0;
-    }
+    inline LogicSquare at(LogicSquare x, LogicSquare y){ return mSquares[POS_TO_INDEX(x, y)]; }
 };
 
 
@@ -130,12 +133,28 @@ class Logic
     LogicMove* mAvailableMoves = nullptr;
 
     inline FigureRole role(LogicSquare s) { return static_cast<FigureRole>(SQ_ROLE(s)); }
+
+    void gatherIncrement(LogicBoard* b, LogicIndex f, LogicSquare sq, int dx, int dy);
+    void gatherDiagonals(LogicBoard* b, LogicIndex f, LogicSquare sq );
+    void gatherStraits(LogicBoard* b, LogicIndex f, LogicSquare sq );
+
+    void gatherPawn(LogicBoard* b, LogicIndex f, LogicSquare x, LogicSquare y );
+
 public:
 
     Logic();
     int beginAvailableMove(){ return mIndexAvailableMoves; };
-    int storeAvailableMove(LogicMove m){ mAvailableMoves[mIndexAvailableMoves++] = m; };
+
+    inline void storeAvailableMove(LogicMove m){
+        mAvailableMoves[mIndexAvailableMoves++] = m;
+    };
+
+    inline void storeAvailableMove(LogicIndex fig, LogicSquare sq){
+        mAvailableMoves[mIndexAvailableMoves++] = MV_CREATE(fig, sq);
+    }
     int endAvailableMove(){ return mIndexAvailableMoves; };
+
+    void gatherPosibleMoves(LogicBoard* b, LogicFigures *f);
 };
 
 #endif // LOGIC_H
