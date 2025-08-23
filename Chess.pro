@@ -21,6 +21,7 @@ SOURCES += \
     figurepawn.cpp \
     figurequeen.cpp \
     figurerook.cpp \
+    logic.cpp \
     main.cpp \
     mainwindow.cpp
 
@@ -38,6 +39,7 @@ HEADERS += \
     figurepawn.h \
     figurequeen.h \
     figurerook.h \
+    logic.h \
     mainwindow.h
 
 FORMS += \

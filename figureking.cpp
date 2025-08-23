@@ -1,7 +1,7 @@
 #include "figureking.h"
 #include "chesssquare.h"
 
-FigureKing::FigureKing(ChessBoard *b, bool isW) : ChessFigure(b, ChessFigure::King, isW )
+FigureKing::FigureKing(ChessBoard *b, bool isW) : ChessFigure(b, FigureRole::King, isW )
 {
     mAbbr = QString( "%1%2" ).arg(abbrColor()).arg('K');
 }

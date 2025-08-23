@@ -5,6 +5,7 @@
 #include <QList>
 #include "chesselement.h"
 #include "draggablerect.h"
+#include "chessdefines.h"
 
 class ChessSquare;
 class QPropertyAnimation;
@@ -17,21 +18,11 @@ typedef QList<ChessSquare*> ChessPositions;
 class ChessFigure: public ChessElement, public DraggableRect
 {
 
-public:
-    typedef enum FigureType{
-        King = 0,
-        Queen = 1,
-        Rook = 2,
-        Bishop = 3,
-        Knight = 4,
-        Pawn = 5
-    } Type;
-
 private:
     ChessSquare* mSquare = nullptr;
 
 protected:
-    Type mType;
+    FigureRole mType;
     int mIndex = 0;
 
     void availablePositionsIncremental(ChessPositions& positions, int dx, int dy);
@@ -42,7 +33,7 @@ protected:
     void availablePositionsChangeStatus();
 
 public:
-    ChessFigure(ChessBoard *b, Type t, bool isW, int i = 0 );
+    ChessFigure(ChessBoard *b, FigureRole t, bool isW, int i = 0 );
     void update();
     inline ChessSquare* square(){ return mSquare; }
     inline QChar abbrColor() { return mIsWhite ? 'W' : 'B'; }
@@ -69,7 +60,7 @@ public:
     QPropertyAnimation* animateToPosition(QPointF pt);
     void zUp(bool is = true);
 
-    inline bool isKing(){ return mType == Type::King; }
+    inline bool isKing(){ return mType == FigureRole::King; }
 };
 
 #endif // CHESSFIGURE_H

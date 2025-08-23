@@ -9,7 +9,7 @@
 #define WHITE_KING_UNICODE 0x2654
 
 
-ChessFigure::ChessFigure(ChessBoard* b, Type t, bool isW , int i) :
+ChessFigure::ChessFigure(ChessBoard* b, FigureRole t, bool isW , int i) :
     ChessElement(b),
     DraggableRect( QChar(isW ? WHITE_KING_UNICODE + static_cast<int>(t): WHITE_KING_UNICODE + static_cast<int>(t) + FIGURE_TYPES_COUNT)),
     mType(t), mIndex(i)
