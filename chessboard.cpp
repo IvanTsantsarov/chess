@@ -327,34 +327,6 @@ void ChessBoard::playAnimatedComputerMove(ChessFigure* fig, ChessSquare* sq)
     connect(anim, &QPropertyAnimation::finished, this, &ChessBoard::onComputerPlayAnimEnd );
 }
 
-ChessFigure* ChessBoard::playRandomMove(bool isWhite, bool isAnimated)
-{
-    bool moveCompleted = false;
-    ChessFigure* targetHit = nullptr;
-    while( !moveCompleted ) {
-
-        ChessFigure* selFigure = selectRandomFigure(isWhite);
-        if( !selFigure->updateAvailablePositions(false) ) {
-            continue;
-        }
-
-        ChessSquare* rndSquare = selFigure->randomAvailablePosition();
-
-        if( isAnimated ) {
-            playAnimatedComputerMove(selFigure, rndSquare);
-        }else {
-            targetHit = move(selFigure, rndSquare);
-            selFigure->update();
-        }
-
-        qApp->processEvents();
-
-        moveCompleted = true;
-    }
-
-    return targetHit;
-}
-
 void ChessBoard::onComputerPlayAnimEnd()
 {
     ChessFigure* fig = mFiguresAbbr[mComputerMove.figure];
@@ -364,33 +336,11 @@ void ChessBoard::onComputerPlayAnimEnd()
 }
 
 
-bool ChessBoard::simulate()
-{
-    if( !mFiguresAbbr["WK"]->playing() || !mFiguresAbbr["BK"]->playing() ) {
-        return false;
-    }
-
-    mMode = Mode::Sim;
-
-    bool isFinish = false;
-    bool isWhite = true;
-    while( !isFinish ) {
-        playRandomMove(isWhite);
-        isWhite = !isWhite;
-    }
-
-    return true;
-}
-
-
 bool ChessBoard::replayMove()
 {
     if( mCurrentMove >= mMoves.count()) {
-        mMode = Mode::Free;
         return false;
     }
-
-    mMode = Mode::Replay;
 
     const Move& m = mMoves[mCurrentMove];
     ChessFigure* fig = mFiguresAbbr[m.figure];

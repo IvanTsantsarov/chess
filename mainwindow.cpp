@@ -2,6 +2,7 @@
 #include <QResizeEvent>
 #include <QFontDatabase>
 
+#include "player.h"
 #include "mainwindow.h"
 #include "chessview.h"
 #include "chessfigure.h"
@@ -51,6 +52,8 @@ MainWindow::MainWindow(QWidget *parent)
     // QFont f("DejaVu Sans", 10, QFont::Normal);
 
     mBoard = new ChessBoard(this, QColor(50, 111, 168), Qt::white, QColor(168, 121, 50), QColor(168, 121, 50) );
+    mPlayer = new Player(mBoard);
+
     mChessView = new ChessView(mBoard, this);
     ui->layoutBoard->addWidget(mChessView);
     mChessView->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -65,6 +68,8 @@ MainWindow::MainWindow(QWidget *parent)
 
 MainWindow::~MainWindow()
 {
+    delete mBoard;
+    delete mPlayer;
     delete mChessView;
     delete ui;
 }
@@ -101,7 +106,8 @@ void MainWindow::on_comboFont_currentTextChanged(const QString &fontName)
 
 void MainWindow::on_btnSimulate_clicked()
 {
-    mBoard->simulate();
+    mMode = Mode::Sim;
+    mPlayer->simulate();
 }
 
 
@@ -132,7 +138,12 @@ void MainWindow::on_btnReplay_toggled(bool checked)
     }
 
     while( ui->btnReplay->isChecked() ) {
-        mBoard->replayMove();
+
+        if( mBoard->replayMove() ) {
+            mMode = Mode::Replay;
+        }else {
+            mMode = Mode::Free;
+        }
         while( mBoard->isAnimatingReplay()) {
             qApp->processEvents();
         }
@@ -181,7 +192,7 @@ void MainWindow::on_btnPlay_toggled(bool checked)
             setStatus("Responding to your move...");
 
             if( ui->radioDiffIdiot->isChecked() ) {
-                mBoard->playRandomMove(false, true);
+                mPlayer->randomMove(false, true);
             }else
             if( ui->radioDiffKid->isChecked() ) {
 

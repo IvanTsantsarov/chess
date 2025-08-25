@@ -25,15 +25,6 @@ class ChessBoard : public QGraphicsScene
     void addMove(ChessFigure *f, ChessSquare* toSquare);
     void clearMoves(){ mMoves.clear(); }
 
-    typedef enum ModeEnum {
-        Free = 0,
-        Game  = 1,
-        Sim = 2,
-        Replay = 3,
-    }Mode;
-
-    Mode mMode = Mode::Free;
-
     QVector<QVector<ChessSquare*>> mSquares;
     QMap<QString, ChessSquare*> mSquaresAbbr;
 
@@ -62,7 +53,6 @@ class ChessBoard : public QGraphicsScene
     bool mIsWhiteEnabledPicking = true;
     bool mIsBlackEnabledPicking = true;
 
-    void playAnimatedComputerMove(ChessFigure *fig, ChessSquare *sq);
     Logic * mLogic = nullptr;
 
 public:
@@ -86,9 +76,10 @@ public:
     QColor selColor(){ return mColorSel; }
 
     ChessFigure* figure(bool isBlack, int index){ return mFigures[static_cast<int>(isBlack)][index]; }
+    inline ChessFigure* figure(const QString& abbr){ return mFiguresAbbr[abbr]; }
     ChessFigure* selectRandomFigure(bool withWhites);
-    ChessFigure *playRandomMove(bool isWhite , bool isAnimated = false);
-    bool simulate();
+
+
     void replayReset(){ settleBoard(false); mCurrentMove = 0; }
     inline int replayCurrentMove(){ return mCurrentMove; }
     inline int replayAllMoves(){ return mMoves.count(); }
@@ -103,6 +94,8 @@ public:
     bool isWaitingComputerToMove() { return !mIsWaitComputerMove;}
 
     ChessFigure* king(bool isWhite);
+
+    void playAnimatedComputerMove(ChessFigure *fig, ChessSquare *sq);
 
     ~ChessBoard();
 

@@ -7,6 +7,7 @@
 
 
 class ChessView;
+class Player;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -20,8 +21,20 @@ class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
+    typedef enum ModeEnum {
+        Free = 0,
+        Game  = 1,
+        Sim = 2,
+        Replay = 3,
+    }Mode;
+
+    Mode mMode = Mode::Free;
+
+
     ChessView* mChessView = nullptr;
     ChessBoard* mBoard = nullptr;
+    Player* mPlayer = nullptr;
+
     void updateSize();
 
     bool mIsFinished = true;

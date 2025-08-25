@@ -24,7 +24,8 @@ SOURCES += \
     logic.cpp \
     logic_ext.cpp \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    player.cpp
 
 HEADERS += \
     chessboard.h \
@@ -41,7 +42,8 @@ HEADERS += \
     figurequeen.h \
     figurerook.h \
     logic.h \
-    mainwindow.h
+    mainwindow.h \
+    player.h
 
 FORMS += \
     mainwindow.ui
