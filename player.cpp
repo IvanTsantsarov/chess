@@ -17,7 +17,7 @@ Player::~Player()
     delete mLogic;
 }
 
-ChessFigure *Player::randomMove(bool isWhite, bool isAnimated)
+ChessFigure *Player::moveRandom(bool isWhite, bool isAnimated)
 {
     bool moveCompleted = false;
     ChessFigure* targetHit = nullptr;
@@ -47,16 +47,15 @@ ChessFigure *Player::randomMove(bool isWhite, bool isAnimated)
 
 bool Player::simulate()
 {
-
     if( !mBoard->figure("WK")->playing() || !mBoard->figure("BK")->playing() ) {
         return false;
     }
 
-    bool isFinish = false;
     bool isWhite = true;
-    while( !isFinish ) {
-        randomMove(isWhite);
+    ChessFigure* fig = moveRandom(isWhite);
+    while( !fig || (fig && !fig->isKing()) ) {
         isWhite = !isWhite;
+        fig = moveRandom(isWhite);
     }
 
     return true;

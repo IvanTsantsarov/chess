@@ -192,7 +192,7 @@ void MainWindow::on_btnPlay_toggled(bool checked)
             setStatus("Responding to your move...");
 
             if( ui->radioDiffIdiot->isChecked() ) {
-                mPlayer->randomMove(false, true);
+                mPlayer->moveRandom(false, true);
             }else
             if( ui->radioDiffKid->isChecked() ) {
 

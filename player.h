@@ -20,7 +20,7 @@ public:
     explicit Player(ChessBoard* b, QObject *parent = nullptr);
     ~Player();
 
-    ChessFigure *randomMove(bool isWhite , bool isAnimated = false);
+    ChessFigure *moveRandom(bool isWhite , bool isAnimated = false);
 
     bool simulate();
 
