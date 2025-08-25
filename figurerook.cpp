@@ -4,6 +4,8 @@ FigureRook::FigureRook(ChessBoard *b, bool isW, int index) : ChessFigure(b, Figu
 {
     mAbbr = QString( "%1%2%3" ) .arg(abbrColor()).arg('R').arg(mIndex ? 'R' : 'L');
 }
+
+/*
 int FigureRook::updateAvailablePositions(bool showOnTheBoard)
 {
     mAvailablePositions.clear();
@@ -15,3 +17,4 @@ int FigureRook::updateAvailablePositions(bool showOnTheBoard)
 
     return mAvailablePositions.count();
 }
+*/

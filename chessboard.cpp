@@ -6,6 +6,8 @@
 #include "chessboard.h"
 #include "chesssquare.h"
 
+
+#include "logic.h"
 #include "mainwindow.h"
 #include "figurequeen.h"
 #include "figureking.h"
@@ -72,25 +74,24 @@ ChessBoard::ChessBoard(QObject *parent, QColor blackColor, QColor whiteColor, QC
     }
 
     // Create Figures
-    for( auto ti = 0; ti < CHESS_FIGURES_TEAMS; ti ++ ) {
+    for( auto ti = 0; ti < CHESS_TEAMS; ti ++ ) {
         bool isWhite = ti < 1;
         QVector<ChessFigure*> teamFigures = QVector<ChessFigure*>(CHESS_FIGURES_TEAM_COUNT);
 
+        // Create others
+        teamFigures[0] = new FigureRook(this, isWhite, 0);
+        teamFigures[1] = new FigureKnight(this, isWhite, 0);
+        teamFigures[2] = new FigureBishop(this, isWhite, 0);
+        teamFigures[3] = new FigureKing(this, isWhite);
+        teamFigures[4] = new FigureQueen(this, isWhite);
+        teamFigures[5] = new FigureBishop(this, isWhite, 1);
+        teamFigures[6] = new FigureKnight(this, isWhite, 1);
+        teamFigures[7] = new FigureRook(this, isWhite, 1);
+
         // Create pawns
         for( auto fi = 0; fi < CHESS_SIDE_SQUARES; fi ++ ) {
-            teamFigures[fi] = new FigurePawn(this, isWhite, fi);
+            teamFigures[CHESS_SIDE_SQUARES + fi] = new FigurePawn(this, isWhite, fi);
         }
-
-        // Create others
-        teamFigures[CHESS_SIDE_SQUARES + 0] = new FigureRook(this, isWhite, 0);
-        teamFigures[CHESS_SIDE_SQUARES + 1] = new FigureRook(this, isWhite, 1);
-        teamFigures[CHESS_SIDE_SQUARES + 2] = new FigureKnight(this, isWhite, 0);
-        teamFigures[CHESS_SIDE_SQUARES + 3] = new FigureKnight(this, isWhite, 1);
-        teamFigures[CHESS_SIDE_SQUARES + 4] = new FigureBishop(this, isWhite, 0);
-        teamFigures[CHESS_SIDE_SQUARES + 5] = new FigureBishop(this, isWhite, 1);
-        teamFigures[CHESS_SIDE_SQUARES + 6] = new FigureQueen(this, isWhite);
-        teamFigures[CHESS_SIDE_SQUARES + 7] = new FigureKing(this, isWhite);
-
 
         for( auto fi = 0; fi < CHESS_FIGURES_TEAM_COUNT; fi ++ ) {
             ChessFigure* figure = teamFigures[fi];
@@ -109,12 +110,19 @@ ChessBoard::ChessBoard(QObject *parent, QColor blackColor, QColor whiteColor, QC
 
     connect( &mTimerBlink, &QTimer::timeout, this, &ChessBoard::onBlink );
     mTimerBlink.start(STATUS_BLINK_INTERVAL);
+
+    mLogic = new Logic();
+}
+
+ChessBoard::~ChessBoard()
+{
+    delete mLogic;
 }
 
 void ChessBoard::setFont(const QFont &fnt)
 {
     // Save map with abbriviations
-    for( auto ti = 0; ti < CHESS_FIGURES_TEAMS; ti ++ ) {
+    for( auto ti = 0; ti < CHESS_TEAMS; ti ++ ) {
         for( auto fi = 0; fi < CHESS_FIGURES_TEAM_COUNT; fi ++ ) {
             ChessFigure* figure = mFigures[ti][fi];
             figure->changeFont(fnt);
@@ -142,7 +150,7 @@ void ChessBoard::resize(int sideSize)
         }
     }
 
-    for( auto ti = 0; ti < CHESS_FIGURES_TEAMS; ti ++ ) {
+    for( auto ti = 0; ti < CHESS_TEAMS; ti ++ ) {
         for( auto fi = 0; fi < CHESS_FIGURES_TEAM_COUNT; fi ++ ) {
             ChessFigure* figure = mFigures[ti][fi];
             figure->update();
@@ -212,7 +220,6 @@ void ChessBoard::settleBoard(bool isClearMoves)
 
 ChessSquare *ChessBoard::pointToSquare(QPointF pt)
 {
-    ChessSquare *s = nullptr;
     QPointF offset = sceneRect().topLeft();
     int x = (pt.x() - offset.x()) / mSquareSide;
     int y = (pt.y() - offset.y()) / mSquareSide;
@@ -265,6 +272,7 @@ ChessFigure * ChessBoard::move(ChessFigure *f, ChessSquare *toSquare, bool isRec
     if( toSquare->attackable(f) ) {
         targetFigure = toSquare->figure();
         targetFigure->exit();
+
         if( targetFigure->isWhite() ) {
             mWhitePrisoners[targetFigure->abbr()] = targetFigure;
         }else {
@@ -281,6 +289,12 @@ ChessFigure * ChessBoard::move(ChessFigure *f, ChessSquare *toSquare, bool isRec
 
     // settle to new position
     f->settle(toSquare);
+
+    // Check for game over
+    if( targetFigure && targetFigure->isKing() ) {
+        mw()->onGameOver( targetFigure->isWhite(), mMoves.count() );
+    }
+
 
     return targetFigure;
 }
@@ -361,17 +375,7 @@ bool ChessBoard::simulate()
     bool isFinish = false;
     bool isWhite = true;
     while( !isFinish ) {
-        ChessFigure* targetHit = playRandomMove(isWhite);
-
-        if( targetHit ) {
-            if( targetHit->isKing() ) {
-                isFinish = true;
-                mw()->setStatus( QString("Simulation finished and %1 wins after %2 moves!")
-                    .arg(targetHit->isWhite() ? "Blacks" : "Whites")
-                    .arg(mMoves.count()) );
-            }
-        }
-
+        playRandomMove(isWhite);
         isWhite = !isWhite;
     }
 

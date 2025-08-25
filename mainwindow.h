@@ -24,6 +24,7 @@ class MainWindow : public QMainWindow
     ChessBoard* mBoard = nullptr;
     void updateSize();
 
+    bool mIsFinished = true;
 
 public:
     MainWindow(QWidget *parent = nullptr);
@@ -31,6 +32,7 @@ public:
 
     void addLog(const QString& str);
     void setStatus(const QString& str);
+    void onGameOver(bool isWhiteWins, int movesCount);
 protected:
     void resizeEvent(QResizeEvent* event);
 

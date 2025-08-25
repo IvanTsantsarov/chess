@@ -1,7 +1,26 @@
 #include "logic.h"
+#include <QDebug>
 
-Logic::Logic() {
+Logic::Logic(unsigned int movesAheadCount)
+{
+    mMovesAhead = movesAheadCount;
+    mPossibleMovesAll = POSSIBLE_MOVES_ALL;
 
+    for( auto i = 1; i < mMovesAhead; i ++ ) {
+        mPossibleMovesAll *= POSSIBLE_MOVES_ALL;
+    }
+
+    qDebug() << "All possible moves:" << POSSIBLE_MOVES_TEAM;
+    qDebug() << "Moves ahead:" << mMovesAhead;
+    qDebug() << "Bytes reserved:" << mPossibleMovesAll * sizeof(LogicMove);
+
+    mPossibleMoves = new LogicMove[mPossibleMovesAll];
+}
+
+Logic::~Logic()
+{
+    delete [] mPossibleMoves;
+    mPossibleMoves = nullptr;
 }
 
 
@@ -12,11 +31,18 @@ LogicBoard::LogicBoard()
 
 LogicBoard::LogicBoard(LogicFigures *figures)
 {
+    init(figures);
+}
+
+void LogicBoard::init(LogicFigures *figures)
+{
     clear();
     for( auto i = 0; i < CHESS_FIGURES_COUNT; i ++) {
-        mSquares[figures->at(i)] = i | FLAG_FULL;
+        LogicSquare idx = SQ_IDX(figures->at(i));
+        mSquares[idx] = i | FLAG_PLAYING;
     }
 }
+
 
 void LogicBoard::clear()
 {
@@ -41,100 +67,217 @@ FigureRole roleByIndex(LogicIndex idx)
 }
 
 
-
-
-void Logic::gatherIncrement(LogicBoard *b, LogicIndex f, LogicSquare sq, int dx, int dy)
+void Logic::gatherIncrement(LogicBoard *b, LogicIndex f, int x, int y, int dx, int dy)
 {
-    int startX = static_cast<int>(POS_X(sq));
-    int startY = static_cast<int>(POS_Y(sq));
     while(1) {
-        startX += dx;
-        if( startX < 0 || startX >= CHESS_SIDE_SQUARES) {
+
+        x += dx;
+        y += dy;
+
+        if( x < 0 || x >= CHESS_SIDE_SQUARES ||
+            y < 0 || y >= CHESS_SIDE_SQUARES ) {
             break;
         }
-        startY += dy;
-        if( startY < 0 || startY >= CHESS_SIDE_SQUARES) {
+
+        if( !storeIfEmptyOrEnemy(b, f, x, y) ) {
             break;
-        }
-        LogicSquare newSq = b->at(startX, startY);
-        if( IS_FULL(newSq) ) {
-            if( ARE_ENEMIES(f, newSq) ) {
-                storeAvailableMove(f, newSq);
-                break;
-            }
-        }else {
-            storeAvailableMove(f, newSq);
         }
     }
-    // b->mEndMoves = endAvailableMove();
 }
 
-void Logic::gatherDiagonals(LogicBoard *b, LogicIndex f, LogicSquare sq)
+void Logic::gatherDiagonals(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y )
 {
-    gatherIncrement(b, f, sq, -1, -1);
-    gatherIncrement(b, f, sq,  1, -1);
-    gatherIncrement(b, f, sq,  1,  1);
-    gatherIncrement(b, f, sq, -1,  1);
+    int startX = static_cast<int>(x);
+    int startY = static_cast<int>(y);
+
+    gatherIncrement(b, f, startX, startY, -1, -1);
+    gatherIncrement(b, f, startX, startY,  1, -1);
+    gatherIncrement(b, f, startX, startY,  1,  1);
+    gatherIncrement(b, f, startX, startY, -1,  1);
 }
 
-void Logic::gatherStraits(LogicBoard *b, LogicIndex f, LogicSquare sq)
+void Logic::gatherStraits(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
 {
-    gatherIncrement(b, f, sq, -1, 0);
-    gatherIncrement(b, f, sq,  1, 0);
-    gatherIncrement(b, f, sq,  0, -1);
-    gatherIncrement(b, f, sq,  0,  1);
+    int startX = static_cast<int>(x);
+    int startY = static_cast<int>(y);
+
+    gatherIncrement(b, f, startX, startY, -1,  0);
+    gatherIncrement(b, f, startX, startY,  1,  0);
+    gatherIncrement(b, f, startX, startY,  0, -1);
+    gatherIncrement(b, f, startX, startY,  0,  1);
 }
+
+
+void Logic::gatherKing(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
+{
+    // left side of the king
+    if( x > 0 ) {
+        storeIfEmptyOrEnemy(b, f, x - 1, y);
+
+        if( y > 0 ) {
+            storeIfEmptyOrEnemy(b, f, x - 1, y - 1);
+        }
+
+        if( y < (CHESS_SIDE_SQUARES-1)) {
+            storeIfEmptyOrEnemy(b, f, x - 1, y + 1);
+        }
+    }
+
+    // right side of the king
+    if( x < (CHESS_SIDE_SQUARES-1)) {
+        storeIfEmptyOrEnemy(b, f, x + 1, y);
+
+        if( y > 0 ) {
+            storeIfEmptyOrEnemy(b, f, x + 1, y - 1);
+        }
+
+        if( y < (CHESS_SIDE_SQUARES-1)) {
+            storeIfEmptyOrEnemy(b, f, x + 1, y + 1);
+        }
+    }
+
+    // down side
+    if( y > 0 ) {
+        storeIfEmptyOrEnemy(b, f, x , y - 1);
+    }
+
+    // up side
+    if( y < (CHESS_SIDE_SQUARES-1)) {
+        storeIfEmptyOrEnemy(b, f, x , y + 1);
+    }
+}
+
+void Logic::gatherQueen(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
+{
+    gatherDiagonals(b, f, x, y);
+    gatherStraits(b, f, x, y);
+}
+
+void Logic::gatherRook(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
+{
+    gatherStraits(b, f, x, y);
+}
+
+void Logic::gatherKnight(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
+{
+    // left side of the knight
+    if( x > 1 ) {
+        if( y > 0 ) {
+            storeIfEmptyOrEnemy(b, f, x - 2, y - 1);
+        }
+
+        if( y < (CHESS_SIDE_SQUARES-1)) {
+            storeIfEmptyOrEnemy(b, f, x - 2, y + 1);
+        }
+    }
+
+    // right side of the knight
+    if( x < (CHESS_SIDE_SQUARES-2)) {
+
+        if( y > 0 ) {
+            storeIfEmptyOrEnemy(b, f, x + 2, y - 1);
+        }
+
+        if( y < (CHESS_SIDE_SQUARES-1)) {
+            storeIfEmptyOrEnemy(b, f, x + 2, y + 1);
+        }
+    }
+
+    // down side of the knight
+    if( y > 1 ) {
+        if( x > 0 ) {
+            storeIfEmptyOrEnemy(b, f, x - 1, y - 2);
+        }
+
+        if( x < (CHESS_SIDE_SQUARES-1)) {
+            storeIfEmptyOrEnemy(b, f, x + 1, y - 2);
+        }
+    }
+
+    // up side of the knight
+    if( y < (CHESS_SIDE_SQUARES-2)) {
+        if( x > 0 ) {
+            storeIfEmptyOrEnemy(b, f, x - 1, y + 2);
+        }
+
+        if( x < (CHESS_SIDE_SQUARES-1)) {
+            storeIfEmptyOrEnemy(b, f, x + 1, y + 2);
+        }
+    }
+}
+
+void Logic::gatherBishop(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
+{
+    gatherDiagonals(b, f, x, y);
+}
+
 
 void Logic::gatherPawn(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y )
 {
-    if( IS_WHITE(f) ) {
+    bool isWhite = IS_WHITE(f);
 
-        if( !y ) {
-            //TODO: Here you can interchange figure
+    // Interchange of the pawn and other figure should be hanle before this
+    if( isWhite ) {
+        if( 7 <= y ) {
             return;
         }
-
-        if( IS_EMPTY( b->at(x, y - 1) ) ) {
-            storeAvailableMove( f, POS_TO_INDEX(x, y - 1));
-        }
     }else {
+        if( 0 >= y ) {
+            return;
+        }
+    }
 
+    y += isWhite ? 1 : -1;
+
+    if( storeIfEmpty(b, f, x, y) ) {
+        // store the jump in the begining
+        if( isWhite ) {
+            if( 2 == y ) {
+                storeIfEmptyOrEnemy(b, f, x, y + 1);
+            }
+        }else {
+            if( 5 == y ) {
+                storeIfEmptyOrEnemy(b, f, x, y - 1);
+            }
+        }
     }
 
     if( x ) {
-        LogicSquare sq = b->at(x - 1, y - 1);
-        if( IS_FULL(sq) && ARE_ENEMIES( f, sq ) ) {
-            storeAvailableMove( f, POS_TO_INDEX(x - 1, y - 1));
-        }
-    }else
+        storeIfEnemy(b, f, x - 1, y );
+    }
+
     if (x < (CHESS_SIDE_SQUARES-1) ){
-        LogicSquare sq = b->at(x + 1, y - 1);
-        if( IS_FULL(sq) && ARE_ENEMIES( f,sq) ) {
-            storeAvailableMove( f, POS_TO_INDEX(x + 1, y - 1));
-        }
+        storeIfEnemy(b, f, x + 1, y);
+    }
+}
+
+void Logic::gatherByRole(FigureRole r, LogicBoard* b, LogicIndex f, LogicSquare x, LogicSquare y )
+{
+    switch(r) {
+        case FigureRole::King: gatherKing(b, f, x, y); break;
+        case FigureRole::Queen: gatherQueen(b, f, x, y); break;
+        case FigureRole::Rook: gatherRook(b, f, x, y); break;
+        case FigureRole::Bishop: gatherBishop(b, f, x, y); break;
+        case FigureRole::Knight: gatherKnight(b, f, x, y); break;
+        case FigureRole::Pawn: gatherPawn(b, f, x, y); break;
     }
 }
 
 
-
-
-void Logic::gatherPosibleMoves(LogicBoard *b, LogicFigures* f)
+void Logic::gatherBoardPosibleMoves(LogicBoard *b, LogicFigures* f)
 {
     b->mStartMoves = beginAvailableMove();
 
-
     for( LogicIndex fi = WRL; fi < CHESS_FIGURES_COUNT; fi = static_cast<LogicIndex>(fi + 1)) {
-        LogicSquare sq = f->at(fi);
-        if( IS_EMPTY(sq) ) {
+        LogicSquare pos = f->at(fi);
+        if( IS_EMPTY(pos) ) {
             continue;
         }
 
         FigureRole r = roleByIndex(fi);
-        LogicSquare x = POS_X(sq);
-        LogicSquare y = POS_Y(sq);
+        LogicSquare x = POS_X(pos);
+        LogicSquare y = POS_Y(pos);
 
-        switch(r) {
-        case FigureRole::Pawn: gatherPawn(b, fi, x, y); break;
-        }
+        gatherByRole(r, b, fi, x, y);
     }
 }

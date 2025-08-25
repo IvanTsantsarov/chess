@@ -7,7 +7,7 @@ class FigurePawn : public ChessFigure
 {
 public:
     FigurePawn(ChessBoard *b, bool isW, int index);
-    int updateAvailablePositions(bool showOnTheBoard = true);
+    // int updateAvailablePositions(bool showOnTheBoard = true);
 };
 
 #endif // FIGUREPAWN_H

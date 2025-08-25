@@ -92,7 +92,7 @@
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_5">
              <item>
-              <widget class="QRadioButton" name="radioIdiotDiff">
+              <widget class="QRadioButton" name="radioDiffIdiot">
                <property name="text">
                 <string>Idiot</string>
                </property>

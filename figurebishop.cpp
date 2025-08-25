@@ -5,6 +5,7 @@ FigureBishop::FigureBishop(ChessBoard *b, bool isW, int index) : ChessFigure(b, 
     mAbbr = QString( "%1%2%3" ) .arg(abbrColor()).arg('B').arg(mIndex ? 'R' : 'L');
 }
 
+/*
 int FigureBishop::updateAvailablePositions(bool showOnTheBoard)
 {
     mAvailablePositions.clear();
@@ -16,3 +17,4 @@ int FigureBishop::updateAvailablePositions(bool showOnTheBoard)
 
     return mAvailablePositions.count();
 }
+*/

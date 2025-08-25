@@ -6,6 +6,7 @@ FigureKing::FigureKing(ChessBoard *b, bool isW) : ChessFigure(b, FigureRole::Kin
     mAbbr = QString( "%1%2" ).arg(abbrColor()).arg('K');
 }
 
+/*
 int FigureKing::updateAvailablePositions(bool showOnTheBoard)
 {
     mAvailablePositions.clear();
@@ -56,3 +57,4 @@ int FigureKing::updateAvailablePositions(bool showOnTheBoard)
 
     return mAvailablePositions.count();
 }
+*/

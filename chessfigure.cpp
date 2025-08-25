@@ -5,6 +5,7 @@
 #include "chessfigure.h"
 #include "chesssquare.h"
 #include "chessboard.h"
+#include "logic.h"
 
 #define WHITE_KING_UNICODE 0x2654
 
@@ -12,7 +13,7 @@
 ChessFigure::ChessFigure(ChessBoard* b, FigureRole t, bool isW , int i) :
     ChessElement(b),
     DraggableRect( QChar(isW ? WHITE_KING_UNICODE + static_cast<int>(t): WHITE_KING_UNICODE + static_cast<int>(t) + FIGURE_TYPES_COUNT)),
-    mType(t), mIndex(i)
+    mRole(t), mIndex(i)
 {
     mIsWhite = isW;
     zUp(false);
@@ -99,6 +100,20 @@ void ChessFigure::exit()
     }
 }
 
+int ChessFigure::updateAvailablePositions(bool showOnTheBoard)
+{
+    mAvailablePositions.clear();
+
+    // everythink done in the constructor
+    Logic l(this);
+
+    if( showOnTheBoard ) {
+        availablePositionsChangeStatus();
+    }
+
+    return mAvailablePositions.count();
+}
+
 void ChessFigure::availablePositionsChangeStatus()
 {
     foreach(ChessSquare* s, mAvailablePositions) {
@@ -154,6 +169,19 @@ ChessSquare *ChessFigure::randomAvailablePosition()
 
     int index = (mAvailablePositions.count()-1) * rand() / RAND_MAX;
     return mAvailablePositions[index];
+}
+
+void ChessFigure::availablePositionsFromSquares(uint16_t *squares, int count)
+{
+    mAvailablePositions.clear();
+    mAvailablePositions.reserve(count);
+    for( auto i = 0; i < count; i ++) {
+        uint8_t pos = squares[i] >> 8;
+        int x = pos & 0x7;
+        int y = pos >> 3;
+        ChessSquare* s = board()->squareByAbbr(QString("%1%2").arg(QChar('A' + x)).arg(QChar('1' + y)));
+        mAvailablePositions.append(s);
+    }
 }
 
 QPropertyAnimation* ChessFigure::animateToPosition(QPointF pt)

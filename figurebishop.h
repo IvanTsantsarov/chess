@@ -7,7 +7,7 @@ class FigureBishop : public ChessFigure
 {
 public:
     FigureBishop(ChessBoard *b, bool isW, int index);
-    int updateAvailablePositions(bool showOnTheBoard = true);
+    // int updateAvailablePositions(bool showOnTheBoard = true);
 };
 
 #endif // FIGUREBISHOP_H

@@ -6,6 +6,7 @@ FigurePawn::FigurePawn(ChessBoard *b, bool isW, int index) : ChessFigure(b, Figu
     mAbbr = QString( "%1%2%3" ) .arg(abbrColor()).arg('P').arg(mIndex + 1);
 }
 
+/*
 int FigurePawn::updateAvailablePositions(bool showOnTheBoard)
 {
     mAvailablePositions.clear();
@@ -64,3 +65,4 @@ int FigurePawn::updateAvailablePositions(bool showOnTheBoard)
 
     return mAvailablePositions.count();
 }
+*/

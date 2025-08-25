@@ -22,7 +22,7 @@ private:
     ChessSquare* mSquare = nullptr;
 
 protected:
-    FigureRole mType;
+    FigureRole mRole;
     int mIndex = 0;
 
     void availablePositionsIncremental(ChessPositions& positions, int dx, int dy);
@@ -37,6 +37,7 @@ public:
     void update();
     inline ChessSquare* square(){ return mSquare; }
     inline QChar abbrColor() { return mIsWhite ? 'W' : 'B'; }
+    inline int index(){ return mIndex; }
 
     void settle(ChessSquare* onSquare);
     void exit();
@@ -44,7 +45,8 @@ public:
     inline bool playing(){ return nullptr != mSquare;}
     inline bool isEnemy( ChessFigure* f){ return f->isWhite() != isWhite(); }
 
-    virtual int updateAvailablePositions(bool showOnTheBoard = true) = 0;
+    // virtual int updateAvailablePositions(bool showOnTheBoard = true) = 0;
+    int updateAvailablePositions(bool showOnTheBoard = true);
     void clearAvailabePositions();
 
 
@@ -52,6 +54,7 @@ public:
     ChessSquare* closestAvailableSquare(ChessSquare* toSquare);
     ChessSquare* closestAvailableSquare(const QPointF &toPoint);
     ChessSquare* randomAvailablePosition();
+    void availablePositionsFromSquares(uint16_t* squares, int count);
 
     inline bool isOnAvailablePositionsList(ChessSquare* toSquare) {
         return mAvailablePositions.contains(toSquare);
@@ -60,7 +63,11 @@ public:
     QPropertyAnimation* animateToPosition(QPointF pt);
     void zUp(bool is = true);
 
-    inline bool isKing(){ return mType == FigureRole::King; }
+    inline FigureRole role(){ return mRole; }
+    inline bool isKing(){ return mRole == FigureRole::King; }
+    inline ChessBoard* board() { return mBoard; }
+
+
 };
 
 #endif // CHESSFIGURE_H

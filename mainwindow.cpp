@@ -1,3 +1,4 @@
+#include <QMessageBox>
 #include <QResizeEvent>
 #include <QFontDatabase>
 
@@ -22,6 +23,23 @@ void MainWindow::addLog(const QString &str)
 void MainWindow::setStatus(const QString &str)
 {
     ui->statusbar->showMessage(str);
+}
+
+void MainWindow::onGameOver(bool isWhiteWins, int movesCount)
+{
+    QString txt = QString("Game finished and %1 wins after %2 moves!")
+    .arg(isWhiteWins ? "Whites" : "Blacks" )
+    .arg(movesCount);
+
+    QMessageBox::information(this, "Congrats!", txt, QMessageBox::Ok);
+
+    mBoard->enableFiguresPicking(false, true);
+    mBoard->enableFiguresPicking(true, true);
+    ui->btnPlay->setChecked(false);
+    mIsFinished = true;
+
+
+    setStatus( "Game over!" );
 }
 
 MainWindow::MainWindow(QWidget *parent)
@@ -140,8 +158,8 @@ void MainWindow::on_btnPlay_toggled(bool checked)
         ui->listLog->clear();
         mBoard->settleBoard();
         mBoard->enableFiguresPicking(false, false);
-        bool isFinished = false;
-        while(!isFinished) {
+        mIsFinished = false;
+        while(!mIsFinished) {
             setStatus("Waiting your move with whites...");
 
             mBoard->enableFiguresPicking(true, true);
@@ -154,7 +172,6 @@ void MainWindow::on_btnPlay_toggled(bool checked)
 
             if( !mBoard->king(false)->playing() ) {
                 mBoard->enableFiguresPicking(false, true);
-                setStatus("Whites win!!!");
                 ui->btnPlay->setChecked(false);
                 return;
             }
@@ -162,17 +179,19 @@ void MainWindow::on_btnPlay_toggled(bool checked)
             mBoard->enableFiguresPicking(true, false);
 
             setStatus("Responding to your move...");
-            mBoard->playRandomMove(false, true);
-            while( mBoard->isWaitingComputerToMove()) {
-                qApp->processEvents();
+
+            if( ui->radioDiffIdiot->isChecked() ) {
+                mBoard->playRandomMove(false, true);
+            }else
+            if( ui->radioDiffKid->isChecked() ) {
+
+            }else
+            if( ui->radioDiffStudent->isChecked() ) {
+
             }
 
-            if( !mBoard->king(true)->playing() ) {
-                mBoard->enableFiguresPicking(false, true);
-                mBoard->enableFiguresPicking(true, true);
-                setStatus("Blacks win!!!");
-                ui->btnPlay->setChecked(false);
-                return;
+            while( mBoard->isWaitingComputerToMove()) {
+                qApp->processEvents();
             }
         }
     }

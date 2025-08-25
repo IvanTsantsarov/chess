@@ -22,6 +22,7 @@ SOURCES += \
     figurequeen.cpp \
     figurerook.cpp \
     logic.cpp \
+    logic_ext.cpp \
     main.cpp \
     mainwindow.cpp
 

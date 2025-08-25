@@ -9,6 +9,7 @@ class ChessSquare;
 class ChessFigure;
 class DraggableRect;
 class MainWindow;
+class Logic;
 
 class ChessBoard : public QGraphicsScene
 {
@@ -62,6 +63,7 @@ class ChessBoard : public QGraphicsScene
     bool mIsBlackEnabledPicking = true;
 
     void playAnimatedComputerMove(ChessFigure *fig, ChessSquare *sq);
+    Logic * mLogic = nullptr;
 
 public:
     explicit ChessBoard(QObject *parent,
@@ -83,6 +85,7 @@ public:
     QColor groundColor(){ return mColorGr; }
     QColor selColor(){ return mColorSel; }
 
+    ChessFigure* figure(bool isBlack, int index){ return mFigures[static_cast<int>(isBlack)][index]; }
     ChessFigure* selectRandomFigure(bool withWhites);
     ChessFigure *playRandomMove(bool isWhite , bool isAnimated = false);
     bool simulate();
@@ -101,6 +104,9 @@ public:
 
     ChessFigure* king(bool isWhite);
 
+    ~ChessBoard();
+
+    inline Logic* logic(){ return mLogic; }
 public slots:
     void onFigurePick(DraggableRect* dr, QPointF pos);
     void onFigureMove(DraggableRect *dr, QPointF pos);
