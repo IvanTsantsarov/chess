@@ -5,6 +5,43 @@
 #include "chessfigure.h"
 #include "logic.h"
 
+ChessFigure *Player::move(MoveType type, bool isWhite, bool isAnimated)
+{
+    bool moveCompleted = false;
+    ChessFigure* targetHit = nullptr;
+    while( !moveCompleted ) {
+
+        ChessFigure* selFigure = nullptr;
+        ChessSquare* selSquare = nullptr;
+
+        switch(type) {
+        case Random:
+            do {
+                selFigure = mBoard->selectRandomFigure(isWhite);
+            }while(! selFigure->updateAvailablePositions(false) );
+
+            selSquare = selFigure->randomAvailablePosition();
+            break;
+        case Strategic:
+        case DeepMind:
+            break;
+        }
+
+        if( isAnimated ) {
+            mBoard->playAnimatedComputerMove(selFigure, selSquare);
+        }else {
+            targetHit = mBoard->move(selFigure, selSquare);
+            selFigure->update();
+        }
+
+        qApp->processEvents();
+
+        moveCompleted = true;
+    }
+
+    return targetHit;
+}
+
 Player::Player(ChessBoard *b, QObject *parent)
     : QObject{parent}
 {
@@ -15,34 +52,6 @@ Player::Player(ChessBoard *b, QObject *parent)
 Player::~Player()
 {
     delete mLogic;
-}
-
-ChessFigure *Player::moveRandom(bool isWhite, bool isAnimated)
-{
-    bool moveCompleted = false;
-    ChessFigure* targetHit = nullptr;
-    while( !moveCompleted ) {
-
-        ChessFigure* selFigure = mBoard->selectRandomFigure(isWhite);
-        if( !selFigure->updateAvailablePositions(false) ) {
-            continue;
-        }
-
-        ChessSquare* rndSquare = selFigure->randomAvailablePosition();
-
-        if( isAnimated ) {
-            mBoard->playAnimatedComputerMove(selFigure, rndSquare);
-        }else {
-            targetHit = mBoard->move(selFigure, rndSquare);
-            selFigure->update();
-        }
-
-        qApp->processEvents();
-
-        moveCompleted = true;
-    }
-
-    return targetHit;
 }
 
 bool Player::simulate()
@@ -58,5 +67,24 @@ bool Player::simulate()
         fig = moveRandom(isWhite);
     }
 
+    return true;
+}
+
+
+bool Player::strategy(bool isWhite, ChessFigure **figOut, ChessSquare **sqOut)
+{
+    ChessFigure* fig = nullptr;
+    ChessSquare* sq = nullptr;
+
+    QList<ChessFigure*> threats;
+    QList<ChessFigure*> hits;
+
+    if( isWhite) {
+
+    }
+
+
+    *figOut = fig;
+    *sqOut = sq;
     return true;
 }
