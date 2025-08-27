@@ -6,6 +6,7 @@
 #include "chesselement.h"
 #include "draggablerect.h"
 #include "chessdefines.h"
+#include "logic.h"
 
 class ChessSquare;
 class QPropertyAnimation;
@@ -24,6 +25,7 @@ private:
 protected:
     FigureRole mRole;
     int mIndex = 0;
+    int mId = 0;
 
     void availablePositionsIncremental(ChessPositions& positions, int dx, int dy);
     void availableDiagonals(ChessPositions& positions);
@@ -33,7 +35,7 @@ protected:
     void availablePositionsChangeStatus();
 
 public:
-    ChessFigure(ChessBoard *b, FigureRole t, bool isW, int i = 0 );
+    ChessFigure(ChessBoard *b, FigureRole r, bool isW, int i = 0 );
     void update();
     inline ChessSquare* square(){ return mSquare; }
     inline QChar abbrColor() { return mIsWhite ? 'W' : 'B'; }
@@ -54,7 +56,6 @@ public:
     ChessSquare* closestAvailableSquare(ChessSquare* toSquare);
     ChessSquare* closestAvailableSquare(const QPointF &toPoint);
     ChessSquare* randomAvailablePosition();
-    void availablePositionsFromSquares(uint16_t* squares, int count);
 
     inline bool isOnAvailablePositionsList(ChessSquare* toSquare) {
         return mAvailablePositions.contains(toSquare);

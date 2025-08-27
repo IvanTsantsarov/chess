@@ -10,6 +10,8 @@ class ChessFigure;
 class DraggableRect;
 class MainWindow;
 class Logic;
+class LogicBoard;
+class LogicFigures;
 
 class ChessBoard : public QGraphicsScene
 {
@@ -54,6 +56,7 @@ class ChessBoard : public QGraphicsScene
     bool mIsBlackEnabledPicking = true;
 
     Logic * mLogic = nullptr;
+    LogicBoard* mLogicBoard = nullptr;
 
 public:
     explicit ChessBoard(QObject *parent,
@@ -100,6 +103,9 @@ public:
     ~ChessBoard();
 
     inline Logic* logic(){ return mLogic; }
+    inline LogicBoard* logicBoard(){ return mLogicBoard; }
+
+    void updateAvailableMoves();
 public slots:
     void onFigurePick(DraggableRect* dr, QPointF pos);
     void onFigureMove(DraggableRect *dr, QPointF pos);

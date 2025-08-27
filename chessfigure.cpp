@@ -10,12 +10,26 @@
 #define WHITE_KING_UNICODE 0x2654
 
 
-ChessFigure::ChessFigure(ChessBoard* b, FigureRole t, bool isW , int i) :
+ChessFigure::ChessFigure(ChessBoard* b, FigureRole r, bool isW , int i) :
     ChessElement(b),
-    DraggableRect( QChar(isW ? WHITE_KING_UNICODE + static_cast<int>(t): WHITE_KING_UNICODE + static_cast<int>(t) + FIGURE_TYPES_COUNT)),
-    mRole(t), mIndex(i)
+    DraggableRect( QChar(isW ? WHITE_KING_UNICODE + static_cast<int>(r): WHITE_KING_UNICODE + static_cast<int>(r) + FIGURE_TYPES_COUNT)),
+    mRole(r), mIndex(i)
 {
     mIsWhite = isW;
+
+    switch(r) {
+    case FigureRole::Rook: mId = i ? 7 : 0; break;
+    case FigureRole::Knight: mId = i ? 6 : 1; break;
+    case FigureRole::Bishop: mId = i ? 5 : 2; break;
+    case FigureRole::King: mId = 3; break;
+    case FigureRole::Queen: mId = 4; break;
+    case FigureRole::Pawn: mId = CHESS_SIDE_SQUARES + mIndex; break;
+    }
+
+    if( !isW) {
+        mId += CHESS_FIGURES_TEAM_COUNT;
+    }
+
     zUp(false);
 
     mBoard->addItem(this); // add to the scene
@@ -102,10 +116,19 @@ void ChessFigure::exit()
 
 int ChessFigure::updateAvailablePositions(bool showOnTheBoard)
 {
+    LogicIndex idx = static_cast<LogicIndex>(mId);
+    LogicBoard* logicBoard = board()->logicBoard();
+    int count = logicBoard->availableMovesCount(idx);
     mAvailablePositions.clear();
+    mAvailablePositions.reserve(count);
 
-    // everythink done in the constructor
-    Logic l(this);
+    for( int i = 0; i < count; i ++) {
+        LogicSquare pos = logicBoard->availableMove(idx, static_cast<LogicIndex>(i));
+        int x = POS_X(pos);
+        int y = POS_Y(pos);
+        ChessSquare* s = board()->squareByAbbr(QString("%1%2").arg(QChar('A' + x)).arg(QChar('1' + y)));
+        mAvailablePositions.append(s);
+    }
 
     if( showOnTheBoard ) {
         availablePositionsChangeStatus();
@@ -171,18 +194,6 @@ ChessSquare *ChessFigure::randomAvailablePosition()
     return mAvailablePositions[index];
 }
 
-void ChessFigure::availablePositionsFromSquares(uint16_t *squares, int count)
-{
-    mAvailablePositions.clear();
-    mAvailablePositions.reserve(count);
-    for( auto i = 0; i < count; i ++) {
-        uint8_t pos = squares[i] >> 8;
-        int x = pos & 0x7;
-        int y = pos >> 3;
-        ChessSquare* s = board()->squareByAbbr(QString("%1%2").arg(QChar('A' + x)).arg(QChar('1' + y)));
-        mAvailablePositions.append(s);
-    }
-}
 
 QPropertyAnimation* ChessFigure::animateToPosition(QPointF pt)
 {

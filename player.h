@@ -42,11 +42,11 @@ public:
     explicit Player(ChessBoard* b, QObject *parent = nullptr);
     ~Player();
 
-    ChessFigure *moveRandom(bool isWhite , bool isAnimated = false) { move(MoveType::Random, isWhite, isAnimated); }
+    ChessFigure *moveRandom(bool isWhite , bool isAnimated = false) { return move(MoveType::Random, isWhite, isAnimated); }
 
-    ChessFigure *moveStrategic(bool isWhite , bool isAnimated = false) { move(MoveType::Strategic, isWhite, isAnimated); }
+    ChessFigure *moveStrategic(bool isWhite , bool isAnimated = false) { return move(MoveType::Strategic, isWhite, isAnimated); }
 
-    ChessFigure *moveDeep(bool isWhite , bool isAnimated = false){ move(MoveType::DeepMind, isWhite, isAnimated); }
+    ChessFigure *moveDeep(bool isWhite , bool isAnimated = false){ return move(MoveType::DeepMind, isWhite, isAnimated); }
 
 
     bool simulate();

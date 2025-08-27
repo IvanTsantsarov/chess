@@ -18,7 +18,7 @@ ChessFigure *Player::move(MoveType type, bool isWhite, bool isAnimated)
         case Random:
             do {
                 selFigure = mBoard->selectRandomFigure(isWhite);
-            }while(! selFigure->updateAvailablePositions(false) );
+            }while(!selFigure->updateAvailablePositions(false) );
 
             selSquare = selFigure->randomAvailablePosition();
             break;
@@ -76,8 +76,8 @@ bool Player::strategy(bool isWhite, ChessFigure **figOut, ChessSquare **sqOut)
     ChessFigure* fig = nullptr;
     ChessSquare* sq = nullptr;
 
-    QList<ChessFigure*> threats;
-    QList<ChessFigure*> hits;
+    QList<ChessFigure*> outcome; // threads
+    QList<ChessFigure*> income; // hits
 
     if( isWhite) {
 

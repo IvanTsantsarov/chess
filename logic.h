@@ -44,8 +44,8 @@ typedef enum LogicIndex {
     WRL = 0x0,
     WKL = 0x1,
     WBL = 0x2,
-    WQ  = 0x3,
-    WK  = 0x4,
+    WK  = 0x3,
+    WQ  = 0x4,
     WBR = 0x5,
     WKR = 0x6,
     WRR = 0x7,
@@ -62,8 +62,8 @@ typedef enum LogicIndex {
     BRL = 0x10,
     BKL = 0x11,
     BBL = 0x12,
-    BQ  = 0x13,
-    BK  = 0x14,
+    BK  = 0x13,
+    BQ  = 0x14,
     BBR = 0x15,
     BKR = 0x16,
     BRR = 0x17,
@@ -78,6 +78,79 @@ typedef enum LogicIndex {
     BP8 = 0x1F
 } LogicRole;
 
+typedef enum PossibleMovesIndexEnum {
+    WRL_INDEX = 0x0,
+    WKL_INDEX = WRL_INDEX + POSSIBLE_MOVES_ROOK,
+    WBL_INDEX = WKL_INDEX + POSSIBLE_MOVES_KNIGHT,
+    WK_INDEX  = WBL_INDEX + POSSIBLE_MOVES_BISHOP,
+    WQ_INDEX  = WK_INDEX  + POSSIBLE_MOVES_KING,
+    WBR_INDEX = WQ_INDEX  + POSSIBLE_MOVES_QUEEN,
+    WKR_INDEX = WBR_INDEX + POSSIBLE_MOVES_BISHOP,
+    WRR_INDEX = WKR_INDEX + POSSIBLE_MOVES_KNIGHT,
+    WP1_INDEX = WRR_INDEX + POSSIBLE_MOVES_ROOK,
+    WP2_INDEX = WP1_INDEX + POSSIBLE_MOVES_PAWN,
+    WP3_INDEX = WP2_INDEX + POSSIBLE_MOVES_PAWN,
+    WP4_INDEX = WP3_INDEX + POSSIBLE_MOVES_PAWN,
+    WP5_INDEX = WP4_INDEX + POSSIBLE_MOVES_PAWN,
+    WP6_INDEX = WP5_INDEX + POSSIBLE_MOVES_PAWN,
+    WP7_INDEX = WP6_INDEX + POSSIBLE_MOVES_PAWN,
+    WP8_INDEX = WP7_INDEX + POSSIBLE_MOVES_PAWN,
+
+    BRL_INDEX = WP8_INDEX + POSSIBLE_MOVES_PAWN,
+    BKL_INDEX = BRL_INDEX + POSSIBLE_MOVES_ROOK,
+    BBL_INDEX = BKL_INDEX + POSSIBLE_MOVES_KNIGHT,
+    BK_INDEX  = BBL_INDEX + POSSIBLE_MOVES_BISHOP,
+    BQ_INDEX  = BK_INDEX  + POSSIBLE_MOVES_KING,
+    BBR_INDEX = BQ_INDEX  + POSSIBLE_MOVES_QUEEN,
+    BKR_INDEX = BBR_INDEX + POSSIBLE_MOVES_BISHOP,
+    BRR_INDEX = BKR_INDEX + POSSIBLE_MOVES_KNIGHT,
+    BP1_INDEX = BRR_INDEX + POSSIBLE_MOVES_ROOK,
+    BP2_INDEX = BP1_INDEX + POSSIBLE_MOVES_PAWN,
+    BP3_INDEX = BP2_INDEX + POSSIBLE_MOVES_PAWN,
+    BP4_INDEX = BP3_INDEX + POSSIBLE_MOVES_PAWN,
+    BP5_INDEX = BP4_INDEX + POSSIBLE_MOVES_PAWN,
+    BP6_INDEX = BP5_INDEX + POSSIBLE_MOVES_PAWN,
+    BP7_INDEX = BP6_INDEX + POSSIBLE_MOVES_PAWN,
+    BP8_INDEX = BP7_INDEX + POSSIBLE_MOVES_PAWN,
+
+}PossibleMovesIndex;
+
+const static uint16_t PossibleMovesIndicesArray[CHESS_FIGURES_COUNT]
+    = {
+        WRL_INDEX,
+        WKL_INDEX,
+        WBL_INDEX,
+        WQ_INDEX ,
+        WK_INDEX ,
+        WBR_INDEX,
+        WKR_INDEX,
+        WRR_INDEX,
+        WP1_INDEX,
+        WP2_INDEX,
+        WP3_INDEX,
+        WP4_INDEX,
+        WP5_INDEX,
+        WP6_INDEX,
+        WP7_INDEX,
+        WP8_INDEX,
+        BRL_INDEX,
+        BKL_INDEX,
+        BBL_INDEX,
+        BQ_INDEX ,
+        BK_INDEX ,
+        BBR_INDEX,
+        BKR_INDEX,
+        BRR_INDEX,
+        BP1_INDEX,
+        BP2_INDEX,
+        BP3_INDEX,
+        BP4_INDEX,
+        BP5_INDEX,
+        BP6_INDEX,
+        BP7_INDEX,
+        BP8_INDEX
+};
+
 #define FLAG_BLACK  0x10
 #define FLAG_PLAYING 0x80
 
@@ -88,9 +161,10 @@ typedef enum LogicIndex {
 #define IS_WHITE(__sq__) (!IS_BLACK(__sq__))
 #define SQ_ROLE(__sq__) ((__sq__) & 0x7)
 #define POS_TO_INDEX(__x__, __y__) (( (__y__) << 3) | __x__)
+#define INDEX_PURE(__idx__) ((__idx__) & 0x3F )
 
 #define POS_X(__pos__) ((__pos__) & 0x7)
-#define POS_Y(__pos__) (((__pos__) & 0x1C) >> 3)
+#define POS_Y(__pos__) (((__pos__) & 0x38) >> 3)
 
 // extract only position, whitout FLAG_PLAYING
 // but because index to figures array (with lenth CHESS_FIGURES_COUNT)
@@ -108,7 +182,8 @@ typedef uint16_t LogicMove;
 
 
 struct LogicFigures {
-    LogicSquare mFigures[CHESS_FIGURES_COUNT];
+
+    LogicSquare mFigures[CHESS_FIGURES_COUNT] = {0};
 
     inline LogicSquare& operator[](LogicSquare idx){ return mFigures[idx]; }
     inline LogicSquare& at(LogicSquare idx){ return mFigures[idx]; }
@@ -147,7 +222,34 @@ class ChessFigure;
 
 struct LogicBoard {
     LogicSquare mSquares[CHESS_ALL_SQUARES];
-    int mStartMoves = 0, mEndMoves = 0;
+    LogicSquare mAvailableMoves[POSSIBLE_MOVES_ALL] = {0};
+    LogicSquare mAvailableMovesCount[CHESS_FIGURES_COUNT] = {0};
+
+    void clearAvailableMoves() {
+        for( auto i = 0; i < POSSIBLE_MOVES_ALL; i ++ ) {
+            mAvailableMoves[i] = 0;
+        }
+
+        for( auto i = 0; i < CHESS_FIGURES_COUNT; i ++ ) {
+            mAvailableMovesCount[i] = 0;
+        }
+    }
+
+    inline void storeAvailableMove(LogicIndex fig, LogicSquare sq){
+        int count = mAvailableMovesCount[fig];
+        mAvailableMoves[PossibleMovesIndicesArray[fig] + count] = sq;
+        mAvailableMovesCount[fig]++;
+    }
+
+    inline int availableMovesCount(LogicIndex fig) {
+        return mAvailableMovesCount[fig];
+    }
+
+    inline int availableMove(LogicIndex fig, LogicIndex idx) {
+        return mAvailableMoves[PossibleMovesIndicesArray[fig] + idx];
+    }
+
+
     LogicBoard();
     LogicBoard(LogicFigures* figures);
     LogicBoard(ChessBoard* board);
@@ -163,9 +265,6 @@ class Logic
 {
     unsigned int mMovesAhead = 0;
 
-    unsigned int mPossibleMovesIndex = 0;
-    unsigned int mPossibleMovesAll = 0;
-    LogicMove* mPossibleMoves = nullptr;
 
     inline FigureRole role(LogicSquare s) { return static_cast<FigureRole>(SQ_ROLE(s)); }
 
@@ -180,21 +279,9 @@ class Logic
 public:
 
     Logic(unsigned int movesAheadCount = 1);
-    Logic(ChessFigure* figure);
+    Logic(LogicBoard* b, LogicFigures *f);
     ~Logic();
 
-    int beginAvailableMove(){ return mPossibleMovesIndex; };
-
-    inline void storeAvailableMove(LogicMove m){
-        mPossibleMoves[mPossibleMovesIndex++] = m;
-    };
-
-    inline void storeAvailableMove(LogicIndex fig, LogicSquare sq){
-        mPossibleMoves[mPossibleMovesIndex++] = MV_CREATE(fig, sq);
-    }
-    int endAvailableMove(){ return mPossibleMovesIndex; };
-
-    void resetAvailableMove(){ mPossibleMovesIndex = 0; };
 
     void gatherKing(LogicBoard* b, LogicIndex f, LogicSquare x, LogicSquare y );
     void gatherQueen(LogicBoard* b, LogicIndex f, LogicSquare x, LogicSquare y );
@@ -212,7 +299,7 @@ public:
 inline bool Logic::storeIfEmpty(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y) {
     LogicSquare sq = b->at(x, y);
     if( IS_EMPTY( sq ) ) {
-        storeAvailableMove( f, POS_TO_INDEX(x, y));
+        b->storeAvailableMove( f, POS_TO_INDEX(x, y));
         return true;
     }
 
@@ -223,7 +310,7 @@ inline void Logic::storeIfEnemy(LogicBoard *b, LogicIndex f, LogicSquare x, Logi
 {
     LogicSquare sq = b->at(x, y);
     if( IS_PLAYING(sq) && ARE_ENEMIES( f, sq ) ) {
-        storeAvailableMove( f, POS_TO_INDEX(x, y) );
+        b->storeAvailableMove( f, POS_TO_INDEX(x, y) );
     }
 }
 
@@ -234,12 +321,12 @@ inline bool Logic::storeIfEmptyOrEnemy(LogicBoard *b, LogicIndex f, LogicSquare 
     LogicSquare sq = b->at(x, y);
     if( IS_PLAYING(sq) ) {
         if( ARE_ENEMIES( f, sq ) ) {
-            storeAvailableMove( f, POS_TO_INDEX(x, y) );
+            b->storeAvailableMove( f, POS_TO_INDEX(x, y) );
         }
         return false;
     }
 
-    storeAvailableMove( f, POS_TO_INDEX(x, y) );
+    b->storeAvailableMove( f, POS_TO_INDEX(x, y) );
     return true;
 }
 

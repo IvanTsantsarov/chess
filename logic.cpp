@@ -1,26 +1,15 @@
 #include "logic.h"
 #include <QDebug>
 
+
 Logic::Logic(unsigned int movesAheadCount)
 {
     mMovesAhead = movesAheadCount;
-    mPossibleMovesAll = POSSIBLE_MOVES_ALL;
-
-    for( auto i = 1; i < mMovesAhead; i ++ ) {
-        mPossibleMovesAll *= POSSIBLE_MOVES_ALL;
-    }
-
-    qDebug() << "All possible moves:" << POSSIBLE_MOVES_TEAM;
-    qDebug() << "Moves ahead:" << mMovesAhead;
-    qDebug() << "Bytes reserved:" << mPossibleMovesAll * sizeof(LogicMove);
-
-    mPossibleMoves = new LogicMove[mPossibleMovesAll];
 }
 
 Logic::~Logic()
 {
-    delete [] mPossibleMoves;
-    mPossibleMoves = nullptr;
+
 }
 
 
@@ -37,6 +26,8 @@ LogicBoard::LogicBoard(LogicFigures *figures)
 void LogicBoard::init(LogicFigures *figures)
 {
     clear();
+    clearAvailableMoves();
+
     for( auto i = 0; i < CHESS_FIGURES_COUNT; i ++) {
         LogicSquare idx = SQ_IDX(figures->at(i));
         mSquares[idx] = i | FLAG_PLAYING;
@@ -266,9 +257,9 @@ void Logic::gatherByRole(FigureRole r, LogicBoard* b, LogicIndex f, LogicSquare 
 
 void Logic::gatherBoardPosibleMoves(LogicBoard *b, LogicFigures* f)
 {
-    b->mStartMoves = beginAvailableMove();
+    b->init(f);
 
-    for( LogicIndex fi = WRL; fi < CHESS_FIGURES_COUNT; fi = static_cast<LogicIndex>(fi + 1)) {
+    for( LogicIndex fi = WRL; fi <= BP8; fi = static_cast<LogicIndex>(fi + 1)) {
         LogicSquare pos = f->at(fi);
         if( IS_EMPTY(pos) ) {
             continue;

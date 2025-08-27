@@ -24,28 +24,7 @@ LogicBoard::LogicBoard(ChessBoard *board)
     init(&figures);
 }
 
-Logic::Logic(ChessFigure *figure)
+Logic::Logic(LogicBoard* b, LogicFigures *f)
 {
-    mPossibleMovesAll = POSSIBLE_MOVES_QUEEN;
-    mPossibleMoves = new LogicMove[mPossibleMovesAll];
-
-    LogicBoard board(figure->board());
-
-    LogicIndex idx = WRL;
-    int idxf = figure->index();
-
-    switch(figure->role()) {
-    case FigureRole::King: idx = WK; break;
-    case FigureRole::Queen: idx = WQ; break;
-    case FigureRole::Bishop: idx = !idxf ? WBL : WBR; break;
-    case FigureRole::Knight: idx = !idxf ? WKL : WKR; break;
-    case FigureRole::Rook: idx = !idxf ? WRL : WRR; break;
-    case FigureRole::Pawn: idx = static_cast<LogicIndex>(WP1 + idxf); break;
-    }
-
-    idx = static_cast<LogicIndex> ( static_cast<int>(idx) + (figure->isBlack() ? FLAG_BLACK : 0x0) );
-
-    gatherByRole(figure->role(), &board, idx, figure->square()->x(), figure->square()->y_chess());
-
-    figure->availablePositionsFromSquares(mPossibleMoves, mPossibleMovesIndex);
+    gatherBoardPosibleMoves(b, f);
 }

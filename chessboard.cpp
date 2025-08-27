@@ -112,11 +112,30 @@ ChessBoard::ChessBoard(QObject *parent, QColor blackColor, QColor whiteColor, QC
     mTimerBlink.start(STATUS_BLINK_INTERVAL);
 
     mLogic = new Logic();
+    mLogicBoard = new LogicBoard(this);
 }
 
 ChessBoard::~ChessBoard()
 {
     delete mLogic;
+    delete mLogicBoard;
+}
+
+
+void ChessBoard::updateAvailableMoves()
+{
+    LogicFigures figArray;
+    for( LogicIndex i = WRL; i <= BRR; i = static_cast<LogicIndex>(i + 1) ) {
+        bool isBlack = i & FLAG_BLACK;
+        ChessFigure* f = mFigures[static_cast<int>(isBlack) ][i & ~FLAG_BLACK];
+        if( !f->playing() ) {
+            continue;
+        }
+
+        figArray.mFigures[i] = POS_TO_INDEX(f->square()->x(), f->square()->y_chess()) | FLAG_PLAYING;
+    }
+
+    mLogic->gatherBoardPosibleMoves(mLogicBoard, &figArray);
 }
 
 void ChessBoard::setFont(const QFont &fnt)
@@ -216,6 +235,8 @@ void ChessBoard::settleBoard(bool isClearMoves)
     settleFigure("BBR", "F8");
     settleFigure("BKR", "G8");
     settleFigure("BRR", "H8");
+
+    updateAvailableMoves();
 }
 
 ChessSquare *ChessBoard::pointToSquare(QPointF pt)
@@ -295,6 +316,7 @@ ChessFigure * ChessBoard::move(ChessFigure *f, ChessSquare *toSquare, bool isRec
         mw()->onGameOver( targetFigure->isWhite(), mMoves.count() );
     }
 
+    updateAvailableMoves();
 
     return targetFigure;
 }
