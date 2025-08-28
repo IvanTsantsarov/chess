@@ -36,6 +36,19 @@ MainWindow *ChessBoard::mw()
     return static_cast<MainWindow*>( parent() );
 }
 
+void ChessBoard::imprison(ChessFigure *fig)
+{
+    fig->exit();
+
+    if( fig->isWhite() ) {
+        mWhitePrisoners[fig->abbr()] = fig;
+    }else {
+        mBlackPrisoners[fig->abbr()] = fig;
+    }
+
+    mw()->imprison(fig);
+}
+
 ChessBoard::ChessBoard(QObject *parent, QColor blackColor, QColor whiteColor, QColor groundColor, QColor selectionColor)
     : QGraphicsScene{parent}
 {
@@ -43,7 +56,8 @@ ChessBoard::ChessBoard(QObject *parent, QColor blackColor, QColor whiteColor, QC
     mColorW = whiteColor;
     mColorGr = groundColor;
     mColorSel = selectionColor;
-    setBackgroundBrush(QBrush(groundColor));
+
+    setBackgroundBrush( QBrush(groundColor) );
 
     QBrush bb(blackColor);
     QPen bp(blackColor);
@@ -55,13 +69,8 @@ ChessBoard::ChessBoard(QObject *parent, QColor blackColor, QColor whiteColor, QC
     for( auto y = 0; y < CHESS_SIDE_SQUARES; y ++) {
         mSquares[y] = QVector<ChessSquare*>(CHESS_SIDE_SQUARES);
         for( auto x = 0; x < CHESS_SIDE_SQUARES; x ++) {
-
             ChessSquare* square = new ChessSquare( this, x, y );
             mSquares[y][x] = square;
-
-            bool isWhite = square->isWhite();
-            square->item()->setBrush( isWhite ?  wb : bb );
-            square->item()->setPen( isWhite ? wp : bp );
         }
     }
 
@@ -125,7 +134,7 @@ ChessBoard::~ChessBoard()
 void ChessBoard::updateAvailableMoves()
 {
     LogicFigures figArray;
-    for( LogicIndex i = WRL; i <= BRR; i = static_cast<LogicIndex>(i + 1) ) {
+    for( LogicIndex i = WRL; i <= BP8; i = static_cast<LogicIndex>(i + 1) ) {
         bool isBlack = i & FLAG_BLACK;
         ChessFigure* f = mFigures[static_cast<int>(isBlack) ][i & ~FLAG_BLACK];
         if( !f->playing() ) {
@@ -283,23 +292,15 @@ ChessFigure * ChessBoard::move(ChessFigure *f, ChessSquare *toSquare, bool isRec
     ChessFigure* targetFigure = nullptr;
 
     QString logStr = QString("Move %1, %2 -> %3").arg(f->abbr(), f->square()->abbr(), toSquare->abbr());
-    qDebug() << logStr;
-    mw()->addLog(logStr);
-
     if( isRecord ) {
         addMove(f, toSquare);
+        qDebug() << logStr;
+        mw()->addLog(logStr);
     }
 
     if( toSquare->attackable(f) ) {
         targetFigure = toSquare->figure();
-        targetFigure->exit();
-
-        if( targetFigure->isWhite() ) {
-            mWhitePrisoners[targetFigure->abbr()] = targetFigure;
-        }else {
-            mBlackPrisoners[targetFigure->abbr()] = targetFigure;
-        }
-
+        imprison(targetFigure);
         mw()->addLog(QString("%1 out!").arg(targetFigure->abbr()));
     }
 

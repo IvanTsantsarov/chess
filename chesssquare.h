@@ -16,10 +16,24 @@ class ChessSquare : public ChessElement
     const int mX;
     const int mY;
     QGraphicsRectItem* mItem = nullptr;
+    QGraphicsRectItem* mStatusItem = nullptr;
     ChessFigure* mFigure = nullptr;
     QChar mAbbrH, mAbbrV;
 
+    void setPen(QColor col);
+
+    enum Status {
+        None = 0,
+        Initial = 1,
+        Drop = 2,
+        Strike = 3,
+        Forbidden = 4
+    };
+
+    Status mStatus = None;
+
 public:
+
     void update();
 
     inline QChar abbrH(){ return mAbbrH; }
@@ -39,7 +53,6 @@ public:
     inline ChessFigure* figure(){ return mFigure; }
     inline bool isEmpty() { return nullptr == mFigure; }
     void setFigure(ChessFigure* f){ mFigure = f; }
-    inline QGraphicsRectItem* item(){ return mItem; }
 
     QRectF rect();
 
@@ -68,6 +81,8 @@ public:
 
     void setDropFlag();
     void clearDropFlag();
+
+    void blink(bool is);
 
 };
 

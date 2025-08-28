@@ -58,6 +58,8 @@ class ChessBoard : public QGraphicsScene
     Logic * mLogic = nullptr;
     LogicBoard* mLogicBoard = nullptr;
 
+    void imprison(ChessFigure* fig);
+
 public:
     explicit ChessBoard(QObject *parent,
                         QColor blackColor = Qt::black,

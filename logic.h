@@ -12,11 +12,11 @@
 --- Byte (LogicSquare) in LogicBoard array
 --- it shows what is the figure on the board
 ----------------------------------------------
-             (6 & 5 bits are not used)
-               /
-          0x7|65|4|3210
-           /     /   \
-      In game|Black|Role
+       not used  4th bit up is black
+              \  /
+          0x7|65|43210
+           /        \
+      playing      Role
 
 *** "Black" flag shows color of the figure (Black or White)
 
@@ -27,8 +27,8 @@
         (6th bit not used)
                /
           0x7|6|543|210
-           /     /   \
-     In game    Y     X
+           /      \   \
+      playing      Y   X
 
 * X & Y is position on the board [0..7]. Both are index in the board array [0..63]
 * "In game" flag is "1" when it is not been taken by the enemy
@@ -159,7 +159,7 @@ const static uint16_t PossibleMovesIndicesArray[CHESS_FIGURES_COUNT]
 #define IS_BLACK(__sq__) (__sq__ & FLAG_BLACK)
 #define ARE_ENEMIES(__sql__, __sqr__) (IS_BLACK(__sql__) != IS_BLACK(__sqr__))
 #define IS_WHITE(__sq__) (!IS_BLACK(__sq__))
-#define SQ_ROLE(__sq__) ((__sq__) & 0x7)
+#define SQ_ROLE(__sq__) ((__sq__) & 0xF)
 #define POS_TO_INDEX(__x__, __y__) (( (__y__) << 3) | __x__)
 #define INDEX_PURE(__idx__) ((__idx__) & 0x3F )
 
@@ -188,13 +188,16 @@ struct LogicFigures {
     inline LogicSquare& operator[](LogicSquare idx){ return mFigures[idx]; }
     inline LogicSquare& at(LogicSquare idx){ return mFigures[idx]; }
 
+    LogicFigures(){}
+
     LogicFigures(LogicFigures* figures, LogicMove mv) {
         memcpy( mFigures, figures->mFigures, sizeof(mFigures) );
         LogicSquare figureIdx = MV_FIGURE(mv);
         mFigures[figureIdx] = MV_SQUARE(mv);
     }
 
-    LogicFigures() {
+    void settle() {
+
         // nobbles
         for( auto x = 0; x < CHESS_SIDE_SQUARES;  x++) {
             settle(x, 0, static_cast<LogicIndex>(x + LogicIndex::WRL) );

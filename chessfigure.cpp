@@ -10,9 +10,9 @@
 #define WHITE_KING_UNICODE 0x2654
 
 
-ChessFigure::ChessFigure(ChessBoard* b, FigureRole r, bool isW , int i) :
+ChessFigure::ChessFigure(ChessBoard* b, FigureRole r, QChar imageLetter, bool isW , int i) :
     ChessElement(b),
-    DraggableRect( QChar(isW ? WHITE_KING_UNICODE + static_cast<int>(r): WHITE_KING_UNICODE + static_cast<int>(r) + FIGURE_TYPES_COUNT)),
+    DraggableRect( QString("://res/%1%2.svg").arg(isW ? "W" : "B").arg(imageLetter) ),
     mRole(r), mIndex(i)
 {
     mIsWhite = isW;
@@ -33,8 +33,8 @@ ChessFigure::ChessFigure(ChessBoard* b, FigureRole r, bool isW , int i) :
     zUp(false);
 
     mBoard->addItem(this); // add to the scene
-    setBrush(mIsWhite ? QBrush(Qt::white) : QBrush(Qt::black) );
-    setPen(!mIsWhite ? QPen(Qt::white) : QPen(Qt::black) );
+    // setBrush(mIsWhite ? QBrush(Qt::white) : QBrush(Qt::black) );
+    // setPen(!mIsWhite ? QPen(Qt::white) : QPen(Qt::black) );
 }
 
 
@@ -92,6 +92,7 @@ void ChessFigure::settle(ChessSquare *onSquare)
         mTextAlt->setVisible(true);
     }
 
+    mSquarePrev = mSquare;
     mSquare = onSquare;
     onSquare->setFigure(this);
 
@@ -112,6 +113,16 @@ void ChessFigure::exit()
     if( mTextAlt ) {
         mTextAlt->setVisible(false);
     }
+}
+
+bool ChessFigure::back()
+{
+    if( !mSquarePrev ) {
+        return false;
+    }
+
+    settle(mSquarePrev);
+    return true;
 }
 
 int ChessFigure::updateAvailablePositions(bool showOnTheBoard)
@@ -219,13 +230,10 @@ void ChessFigure::update()
 {
     if( mSquare ) {
         QRectF r = mSquare->rect();
-        float h = r.height();
-        if( h <= 0 ) {
-            return;
-        }
-        mFont.setPixelSize(h);
-        DraggableRect::setFont( mFont );
+        QRectF br = boundingRect();
+        float s = r.size().width()/ br.size().width();
         setPos(r.topLeft());
+        setScale( s );
     }
 }
 

@@ -9,10 +9,17 @@
 #include "chessboard.h"
 #include "ui_mainwindow.h"
 
-void MainWindow::updateSize()
+#define BOARD_COLOR_BLACK QColor(50, 111, 168)
+#define BOARD_COLOR_WHITE Qt::white
+#define BOARD_COLOR_GROUND Qt::lightGray
+#define BOARD_COLOR_SELECT QColor(35, 80, 122)
+
+int MainWindow::updateSize()
 {
     QSize sz = mChessView->rect().size() * 0.99;
-    mBoard->resize(sz.width() < sz.height() ? sz.width() : sz.height() );
+    int boardSize = sz.width() < sz.height() ? sz.width() : sz.height();
+    mBoard->resize( boardSize );
+    return boardSize;
 }
 
 void MainWindow::addLog(const QString &str)
@@ -43,6 +50,13 @@ void MainWindow::onGameOver(bool isWhiteWins, int movesCount)
     setStatus( "Game over!" );
 }
 
+void MainWindow::imprison(ChessFigure *fig)
+{
+    QListWidget* listWidget = fig->isWhite() ? ui->listWhitePow : ui->listBlackPow;
+    QListWidgetItem* item = new QListWidgetItem(QIcon(fig->imagePath()), fig->roleString());
+    listWidget->addItem(item);
+}
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -51,7 +65,20 @@ MainWindow::MainWindow(QWidget *parent)
 
     // QFont f("DejaVu Sans", 10, QFont::Normal);
 
-    mBoard = new ChessBoard(this, QColor(50, 111, 168), Qt::white, QColor(168, 121, 50), QColor(168, 121, 50) );
+
+    mBoard = new ChessBoard(this,
+                            BOARD_COLOR_BLACK,
+                            // palette().color(QPalette::Highlight),
+
+                            BOARD_COLOR_WHITE,
+                            // Qt::white,
+
+                            BOARD_COLOR_GROUND,
+                            //palette().color(QPalette::Button),
+
+                            BOARD_COLOR_SELECT
+                            // palette().color(QPalette::HighlightedText)
+                            );
     mPlayer = new Player(mBoard);
 
     mChessView = new ChessView(mBoard, this);
@@ -94,7 +121,16 @@ void MainWindow::showEvent(QShowEvent *event)
 
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
-    updateSize();
+    int boardSize = updateSize();
+    int iconSize = boardSize/ CHESS_SIDE_SQUARES;
+
+    QSize sz(iconSize, iconSize);
+    ui->listWhitePow->setIconSize(sz);
+    ui->listBlackPow->setIconSize(sz);
+
+    ui->listWhitePow->setMaximumWidth(iconSize * 3);
+    ui->listBlackPow->setMaximumWidth(iconSize * 3);
+
 }
 
 void MainWindow::on_comboFont_currentTextChanged(const QString &fontName)
@@ -130,12 +166,8 @@ void MainWindow::on_btnReplay_toggled(bool checked)
 
     }
 
-    if( mBoard->replayIsStarting() || mBoard->replayIsFinished() ) {
-        ui->listLog->clear();
-        mBoard->replayReset();
-        qApp->processEvents();
-        setStatus("Replay started!");
-    }
+    on_btnRestart_clicked();
+    qApp->processEvents();
 
     while( ui->btnReplay->isChecked() ) {
 

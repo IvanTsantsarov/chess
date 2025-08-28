@@ -2,10 +2,11 @@
 #define MAINWINDOW_H
 
 
+
 #include <QMainWindow>
 #include <QGraphicsScene>
 
-
+class ChessFigure;
 class ChessView;
 class Player;
 
@@ -35,7 +36,7 @@ class MainWindow : public QMainWindow
     ChessBoard* mBoard = nullptr;
     Player* mPlayer = nullptr;
 
-    void updateSize();
+    int updateSize();
 
     bool mIsFinished = true;
 
@@ -46,6 +47,7 @@ public:
     void addLog(const QString& str);
     void setStatus(const QString& str);
     void onGameOver(bool isWhiteWins, int movesCount);
+    void imprison(ChessFigure* fig);
 protected:
     void resizeEvent(QResizeEvent* event);
 

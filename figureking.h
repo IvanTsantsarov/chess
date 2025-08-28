@@ -8,6 +8,7 @@ class FigureKing : public ChessFigure
 public:
     FigureKing(ChessBoard *b, bool isW);
     // int updateAvailablePositions(bool showOnTheBoard = true);
+    QString roleString(){ return "King"; }
 };
 
 #endif // FIGUREKING_H

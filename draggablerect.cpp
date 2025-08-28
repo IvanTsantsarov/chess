@@ -3,25 +3,30 @@
 
 void DraggableRect::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     emit dragStarted(this, event->scenePos());
-    QGraphicsSimpleTextItem::mousePressEvent(event);
+    QGraphicsSvgItem::mousePressEvent(event);
 }
 
 void DraggableRect::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 {
     emit dragMoving(this, event->scenePos());
-    QGraphicsSimpleTextItem::mouseMoveEvent(event);
+    QGraphicsSvgItem::mouseMoveEvent(event);
 }
 
 void DraggableRect::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) {
     emit dragEnded(this, event->scenePos());
-    QGraphicsSimpleTextItem::mouseReleaseEvent(event);
+    QGraphicsSvgItem::mouseReleaseEvent(event);
 }
 
 
-DraggableRect::DraggableRect(const QString &txt) : QGraphicsSimpleTextItem(txt) {
+DraggableRect::DraggableRect(const QString &imagePath)
+    : QGraphicsSvgItem(imagePath)
+{
+    mPath = imagePath;
     setFlag(QGraphicsItem::ItemIsMovable);
 
     enablePicking(true);
+    setVisible(true);
+    setTransform(QTransform::fromScale(1, 1));
 
     // Optional: allow selection with mouse (eith dashed line)
     //setFlag(QGraphicsItem::ItemIsSelectable, false);

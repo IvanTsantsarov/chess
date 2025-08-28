@@ -1,24 +1,26 @@
 #ifndef DRAGGABLERECT_H
 #define DRAGGABLERECT_H
 
-#include <QObject>
-#include <QGraphicsSimpleTextItem>
+#include <QGraphicsSvgItem>
 
 class QGraphicsSceneMouseEvent;
 
-class DraggableRect : public QObject, public QGraphicsSimpleTextItem
+class DraggableRect : public QGraphicsSvgItem
 {
     Q_OBJECT
     Q_PROPERTY(QPointF pos READ pos WRITE setPos)
+    QString mPath;
 public:
-    DraggableRect(const QString& txt);
+    DraggableRect(const QString& imagePath);
 
     QPointF center();
 
-    QPointF pos() const { return QGraphicsSimpleTextItem::pos(); }
-    void setPos(const QPointF &p) { QGraphicsSimpleTextItem::setPos(p); }
+    QPointF pos() const { return QGraphicsSvgItem::pos(); }
+    void setPos(const QPointF &p) { QGraphicsSvgItem::setPos(p); }
 
     void enablePicking(bool is);
+
+    const QString& imagePath(){ return mPath; };
 
 signals:
     void dragStarted(DraggableRect* obj, QPointF pos);

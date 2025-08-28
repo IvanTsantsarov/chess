@@ -7,6 +7,21 @@
 #include "chessfigure.h"
 
 #define PEN_WIDTH 4
+#define PEN_WIDTH_HALF (PEN_WIDTH/2)
+
+#define STATUS_WIDTH 8
+#define STATUS_WIDTH_HALF (STATUS_WIDTH/2)
+
+#define COLOR_INITIAL QColor(0, 255, 0)
+#define COLOR_DROP QColor(0, 0, 255)
+#define COLOR_STRIKE QColor(255, 0, 0)
+#define COLOR_FORBIDDEN QColor(0, 0, 0)
+
+void ChessSquare::setPen(QColor col)
+{
+    mItem->setPen( QPen(col, PEN_WIDTH, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin) );
+}
+
 
 ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
     ChessElement(b),
@@ -15,7 +30,10 @@ ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
     mIsWhite = mX & 1 ? mY & 1 : !(mY & 1);
 
     mItem = new QGraphicsRectItem();
+    setPen( mIsWhite? mBoard->whiteColor() : mBoard->blackColor() );
+    mItem->setBrush( QBrush(mIsWhite? mBoard->whiteColor() : mBoard->blackColor()) );
     mBoard->addItem(mItem);
+
     mItem->setZValue(Z_BOTTOM);
 
     mAbbrH = QChar(mX + 'A');
@@ -34,38 +52,26 @@ ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
         mBoard->addItem(mTextAlt);
     }
 
-    mStatus = new QGraphicsSimpleTextItem();
-    mStatus->setBrush( isWhite() ? mBoard->blackColor() : mBoard->whiteColor() );
-    mStatus->setZValue(Z_STATUS);
-    // mStatus->setPen(isWhite() ? QPen(Qt::black) : QPen(Qt::white) );
-    mBoard->addItem(mStatus);
+    mStatusItem = new QGraphicsRectItem();
+    mStatusItem->setZValue(Z_STATUS);
+    mBoard->addItem(mStatusItem);
+    clearStatus();
 }
 
 QString u8str(uint symbol) {
     return QString::fromUcs4(&symbol, 1);
 }
 
+
 void ChessSquare::update()
 {
-    QRectF r = rect();
-    float h = r.height();
-    if( h <= 0 ) {
-        return;
-    }
-    QFont newFont = mFont;
-    newFont.setPixelSize(h/3);
-    mStatus->setFont( newFont );
-
-    // QFontMetricsF fm(newFont);
-    // QRectF rs = fm.boundingRect(mStatus->text());
-    // QSizeF offset = (r.size() - rs.size()) * 0.5;
-    // mStatus->setPos(r.topLeft() + QPointF(offset.width(), offset.height()));
-    mStatus->setPos(r.topLeft());
 }
 
 
-void ChessSquare::resize(int x, int y, int sz) {
-    mItem->setRect(x, y, sz, sz);
+void ChessSquare::resize(int x, int y, int sz)
+{
+    mItem->setRect(x + PEN_WIDTH_HALF, y + PEN_WIDTH_HALF, sz - PEN_WIDTH, sz - PEN_WIDTH);
+    mStatusItem->setRect(x + STATUS_WIDTH_HALF, y + STATUS_WIDTH_HALF, sz - STATUS_WIDTH, sz - STATUS_WIDTH);
 
     if( mText ) {
         QSizeF bb = mText->boundingRect().size();
@@ -76,8 +82,6 @@ void ChessSquare::resize(int x, int y, int sz) {
         // QSizeF bb = mTextAlt->boundingRect().size();
         mTextAlt->setPos(x, y);
     }
-
-    update();
 }
 
 QRectF ChessSquare::rect()
@@ -110,29 +114,39 @@ bool ChessSquare::available(ChessFigure *forFigure)
 
 void ChessSquare::clearStatus()
 {
-    mStatus->setText("");
+    mStatusItem->setVisible(false);
+    mStatus = None;
 }
 
 void ChessSquare::setStatusStrike()
 {
-    mStatus->setText(u8str(0x2620));
+    mStatusItem->setVisible(true);
+    mStatusItem->setPen(COLOR_STRIKE);
+    mStatus = Strike;
 }
 
 void ChessSquare::setStatusDrop()
 {
-    mStatus->setText(u8str(0x2316));
+    mStatusItem->setVisible(true);
+    mStatusItem->setPen(COLOR_DROP);
+    mStatus = Drop;
 }
 
 void ChessSquare::setStatusForbidden()
 {
-    mStatus->setText(u8str(0x1F6C7));
+    mStatusItem->setVisible(true);
+    mStatusItem->setPen(COLOR_FORBIDDEN);
+    mStatus = Forbidden;
 }
 
 void ChessSquare::setStatusFigure()
 {
     if( mFigure ) {
         if( mFigure->hasAvailablePositions() ) {
-            mStatus->setText(mFigure->DraggableRect::text());
+            // mStatusItem->setText(u8str(0x1F796));
+            mStatusItem->setVisible(true);
+            mStatusItem->setPen(COLOR_INITIAL);
+            mStatus = Initial;
         }else {
             setStatusForbidden();
         }
@@ -181,12 +195,19 @@ float ChessSquare::distanceSqared(const QPointF &pt)
 
 void ChessSquare::setDropFlag()
 {
-    mItem->setPen( QPen(mBoard->selColor(), PEN_WIDTH) );
+    setPen( mBoard->selColor() );
     mItem->setZValue(Z_MIDDLE_UP);
 }
 
 void ChessSquare::clearDropFlag()
 {
-    mItem->setPen( QPen(mIsWhite? mBoard->whiteColor() : mBoard->blackColor(), PEN_WIDTH) );
+    setPen( mIsWhite? mBoard->whiteColor() : mBoard->blackColor() );
     mItem->setZValue(Z_MIDDLE);
+}
+
+void ChessSquare::blink(bool is)
+{
+    if( mStatus == Strike) {
+        mStatusItem->setVisible(is);
+    }
 }

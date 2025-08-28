@@ -21,6 +21,7 @@ class ChessFigure: public ChessElement, public DraggableRect
 
 private:
     ChessSquare* mSquare = nullptr;
+    ChessSquare* mSquarePrev = nullptr;
 
 protected:
     FigureRole mRole;
@@ -35,7 +36,7 @@ protected:
     void availablePositionsChangeStatus();
 
 public:
-    ChessFigure(ChessBoard *b, FigureRole r, bool isW, int i = 0 );
+    ChessFigure(ChessBoard *b, FigureRole r, QChar imageLetter, bool isW, int i = 0 );
     void update();
     inline ChessSquare* square(){ return mSquare; }
     inline QChar abbrColor() { return mIsWhite ? 'W' : 'B'; }
@@ -43,6 +44,7 @@ public:
 
     void settle(ChessSquare* onSquare);
     void exit();
+    bool back();
 
     inline bool playing(){ return nullptr != mSquare;}
     inline bool isEnemy( ChessFigure* f){ return f->isWhite() != isWhite(); }
@@ -67,7 +69,7 @@ public:
     inline FigureRole role(){ return mRole; }
     inline bool isKing(){ return mRole == FigureRole::King; }
     inline ChessBoard* board() { return mBoard; }
-
+    virtual QString roleString() = 0;
 
 };
 

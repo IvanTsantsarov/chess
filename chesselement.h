@@ -4,6 +4,7 @@
 #include <QFont>
 
 class QGraphicsSimpleTextItem;
+class QGraphicsRectItem;
 class ChessBoard;
 
 class ChessElement
@@ -13,7 +14,6 @@ protected:
     QFont mFont;
     QGraphicsSimpleTextItem* mText = nullptr;
     QGraphicsSimpleTextItem* mTextAlt = nullptr;
-    QGraphicsSimpleTextItem* mStatus = nullptr;
     QString mAbbr;
     ChessBoard* mBoard = nullptr;
 public:

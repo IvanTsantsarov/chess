@@ -1,0 +1,16 @@
+<RCC>
+    <qresource prefix="/">
+        <file>res/BB.svg</file>
+        <file>res/BH.svg</file>
+        <file>res/BK.svg</file>
+        <file>res/BP.svg</file>
+        <file>res/BQ.svg</file>
+        <file>res/BR.svg</file>
+        <file>res/WB.svg</file>
+        <file>res/WH.svg</file>
+        <file>res/WK.svg</file>
+        <file>res/WP.svg</file>
+        <file>res/WQ.svg</file>
+        <file>res/WR.svg</file>
+    </qresource>
+</RCC>
