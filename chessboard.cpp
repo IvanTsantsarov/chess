@@ -194,10 +194,13 @@ void ChessBoard::settleFigure(const QString& figureAbbr, const QString& squareAb
     f->settle(s);
 }
 
-void ChessBoard::settleBoard(bool isClearMoves)
+void ChessBoard::settleBoard(bool isClearMoves, bool isClearPows)
 {
     if( isClearMoves ) {
         mMoves.clear();
+    }
+
+    if( isClearPows ) {
         mWhitePrisoners.clear();
         mBlackPrisoners.clear();
     }
@@ -339,6 +342,12 @@ ChessFigure *ChessBoard::selectRandomFigure(bool withWhites)
 
     int rndIndex = (availableFiguresCount - 1) * rand() / RAND_MAX;
     return availableFigures[rndIndex];
+}
+
+void ChessBoard::replayReset()
+{
+    mCurrentMove = 0;
+    settleBoard(false, true);
 }
 
 

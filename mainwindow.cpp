@@ -162,12 +162,17 @@ void MainWindow::on_btnReplay_toggled(bool checked)
     ui->btnPlay->setEnabled(!checked);
 
     if( !checked ) {
+        mBoard->enableFiguresPicking(true, true);
+        mBoard->enableFiguresPicking(false, true);
         return;
-
     }
 
-    on_btnRestart_clicked();
-    qApp->processEvents();
+    mBoard->enableFiguresPicking(true, false);
+    mBoard->enableFiguresPicking(false, false);
+
+
+    mBoard->replayReset();
+    ui->progressReplay->setValue(0);
 
     while( ui->btnReplay->isChecked() ) {
 
@@ -180,7 +185,11 @@ void MainWindow::on_btnReplay_toggled(bool checked)
             qApp->processEvents();
         }
 
-        ui->progressReplay->setValue(mBoard->replayCurrentMove() * 100 / mBoard->replayAllMoves());
+        if( mBoard->replayAllMoves() ) {
+            int moveIndex = mBoard->replayCurrentMove();
+            ui->progressReplay->setValue(moveIndex * 100 / mBoard->replayAllMoves());
+            ui->listLog->setCurrentRow(moveIndex);
+        }
 
         if( mBoard->replayIsFinished() ) {
             ui->btnReplay->setChecked(false);

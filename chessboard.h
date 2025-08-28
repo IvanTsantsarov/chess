@@ -61,6 +61,9 @@ class ChessBoard : public QGraphicsScene
     void imprison(ChessFigure* fig);
 
 public:
+
+    ChessFigure* move(ChessFigure* f, ChessSquare* toSquare, bool isRecord = true);
+
     explicit ChessBoard(QObject *parent,
                         QColor blackColor = Qt::black,
                         QColor whiteColor = Qt::white,
@@ -69,12 +72,12 @@ public:
     void setFont(const QFont &fnt);
     void resize(int sideSize);
     void settleFigure(const QString& figureAbbr, const QString& squareAbbr);
-    void settleBoard(bool isClearMoves = true);
+    void settleBoard(bool isClearMoves = true, bool isClearPows = true);
 
     ChessSquare* pointToSquare(QPointF pt);
     ChessSquare* squareByIndex(int x, int y);
     ChessSquare* squareByAbbr(const QString& abbr);
-    ChessFigure* move(ChessFigure* f, ChessSquare* toSquare, bool isRecord = true);
+
     QColor whiteColor(){ return mColorW; }
     QColor blackColor(){ return mColorB; }
     QColor groundColor(){ return mColorGr; }
@@ -85,7 +88,7 @@ public:
     ChessFigure* selectRandomFigure(bool withWhites);
 
 
-    void replayReset(){ settleBoard(false); mCurrentMove = 0; }
+    void replayReset();
     inline int replayCurrentMove(){ return mCurrentMove; }
     inline int replayAllMoves(){ return mMoves.count(); }
     bool replayMove();
