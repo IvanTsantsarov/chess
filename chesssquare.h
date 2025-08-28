@@ -31,6 +31,8 @@ class ChessSquare : public ChessElement
     };
 
     Status mStatus = None;
+    int mSize = 0;
+    QPoint mPos;
 
 public:
 

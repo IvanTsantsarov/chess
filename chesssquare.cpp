@@ -65,6 +65,20 @@ QString u8str(uint symbol) {
 
 void ChessSquare::update()
 {
+    QFont font = mFont;
+    font.setPixelSize(mSize/5);
+
+    if( mText ) {
+        mText->setFont(font);
+        QSizeF bb = mText->boundingRect().size();
+        mText->setPos(mPos.x() + mSize - bb.width(), mPos.y() + mSize - bb.height());
+    }
+
+    if( mTextAlt ) {
+        // QSizeF bb = mTextAlt->boundingRect().size();
+        mTextAlt->setFont(font);
+        mTextAlt->setPos(mPos.x(), mPos.y());
+    }
 }
 
 
@@ -72,16 +86,10 @@ void ChessSquare::resize(int x, int y, int sz)
 {
     mItem->setRect(x + PEN_WIDTH_HALF, y + PEN_WIDTH_HALF, sz - PEN_WIDTH, sz - PEN_WIDTH);
     mStatusItem->setRect(x + STATUS_WIDTH_HALF, y + STATUS_WIDTH_HALF, sz - STATUS_WIDTH, sz - STATUS_WIDTH);
+    mSize = sz;
+    mPos = QPoint(x, y);
 
-    if( mText ) {
-        QSizeF bb = mText->boundingRect().size();
-        mText->setPos(x + sz - bb.width(), y + sz - bb.height());
-    }
-
-    if( mTextAlt ) {
-        // QSizeF bb = mTextAlt->boundingRect().size();
-        mTextAlt->setPos(x, y);
-    }
+    update();
 }
 
 QRectF ChessSquare::rect()
