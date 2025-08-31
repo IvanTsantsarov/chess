@@ -10,7 +10,7 @@ class ChessBoard;
 class ChessElement
 {
 protected:
-    bool mIsWhite = false;
+    bool mIsWhite = true;
     QFont mFont;
     QGraphicsSimpleTextItem* mText = nullptr;
     QGraphicsSimpleTextItem* mTextAlt = nullptr;
@@ -20,6 +20,7 @@ public:
     ChessElement(ChessBoard* b);
     inline bool isWhite(){ return mIsWhite; }
     inline bool isBlack(){ return !mIsWhite; }
+
     virtual void changeFont(const QFont &fnt) { mFont = fnt; update(); };
     inline QGraphicsSimpleTextItem* text() { return mText; }
     inline QGraphicsSimpleTextItem* textAlt() { return mTextAlt; }

@@ -59,6 +59,7 @@ public:
     ChessSquare* closestAvailableSquare(const QPointF &toPoint);
     ChessSquare* randomAvailablePosition();
 
+
     inline bool isOnAvailablePositionsList(ChessSquare* toSquare) {
         return mAvailablePositions.contains(toSquare);
     }
@@ -70,7 +71,9 @@ public:
     inline bool isKing(){ return mRole == FigureRole::King; }
     inline ChessBoard* board() { return mBoard; }
     virtual QString roleString() = 0;
+    int value();
 
+    inline int id(){ return mId; }
 };
 
 #endif // CHESSFIGURE_H

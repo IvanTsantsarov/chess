@@ -119,6 +119,12 @@ void MainWindow::showEvent(QShowEvent *event)
     mBoard->settleBoard();
 }
 
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    mIsFinished = true;
+    ui->btnPlay->setChecked(false);
+}
+
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
     int boardSize = updateSize();
@@ -174,7 +180,7 @@ void MainWindow::on_btnReplay_toggled(bool checked)
     mBoard->replayReset();
     ui->progressReplay->setValue(0);
 
-    while( ui->btnReplay->isChecked() ) {
+    while( ui->btnReplay->isChecked() && !mIsFinished ) {
 
         if( mBoard->replayMove() ) {
             mMode = Mode::Replay;
@@ -205,12 +211,14 @@ void MainWindow::on_btnPlay_toggled(bool checked)
     ui->btnReplay->setEnabled(!checked);
     ui->btnSimulate->setEnabled(!checked);
 
+    mIsFinished = !checked;
+
     while( ui->btnPlay->isChecked() ) {
         bool isWhites = true;
         ui->listLog->clear();
         mBoard->settleBoard();
         mBoard->enableFiguresPicking(false, false);
-        mIsFinished = false;
+
         while(!mIsFinished) {
             setStatus("Waiting your move with whites...");
 
@@ -236,15 +244,17 @@ void MainWindow::on_btnPlay_toggled(bool checked)
                 mPlayer->moveRandom(false, true);
             }else
             if( ui->radioDiffKid->isChecked() ) {
-
+                mPlayer->moveStrategic(false, true);
             }else
-            if( ui->radioDiffStudent->isChecked() ) {
-
+            if( ui->radioDiffStudent->isChecked() )
+                mPlayer->moveStrategic(false, true);{
             }
 
             while( mBoard->isWaitingComputerToMove()) {
                 qApp->processEvents();
             }
+
+            mPlayer->printPossibleHits(true);
         }
     }
 }

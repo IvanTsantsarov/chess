@@ -53,6 +53,7 @@ protected:
 
     bool event(QEvent *event);
     void showEvent(QShowEvent *event);
+    void closeEvent(QCloseEvent* event);
 private slots:
     void on_comboFont_currentTextChanged(const QString &fontName);
 

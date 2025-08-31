@@ -3,6 +3,7 @@
 
 #include "chessfigure.h"
 #include <QObject>
+#include <QRandomGenerator>
 
 class ChessBoard;
 class Logic;
@@ -15,9 +16,70 @@ class Logic;
 #define FIGURE_WORTH_BISHOP 3
 #define FIGURE_WORTH_PAWN 1
 
+class Hits {
+public:
+    struct Hit {
+        ChessFigure* figure = nullptr;
+        ChessFigure* target = nullptr;
+        inline int value() const { return target ? target->value() : 0;}
+        Hit(){}
+        Hit(ChessFigure* f, ChessFigure* t): figure(f), target(t){};
+        inline bool isValid(){ return figure && target; }
+    };
+
+
+private:
+    QVector<Hit> mHits;
+    QVector<Hit> mChecks;
+    Hit mBest;
+
+
+public:
+    void append( const Hit& hit){
+        if( hit.target->isKing() ) {
+            mChecks.append(hit);
+        }
+
+        if( hit.value() > mBest.value()) {
+            mBest = hit;
+        }
+
+        mHits.append(hit);
+    }
+
+    inline bool hasBestHit() { return mBest.figure != nullptr; }
+    inline Hit bestHit() { return mBest; }
+    inline bool anyHits(){ return mHits.count() > 0; }
+    inline bool checksCount(){return mChecks.count();}
+    inline bool isCheck(){return mChecks.count() > 0;}
+    inline Hit check(int index = 0) { return mChecks[index];    }
+
+    Hit hitOn(ChessFigure* fig)
+    {
+        foreach(const Hit& hit, mHits) {
+            if(hit.target == fig) {
+                return hit;
+            }
+        }
+
+        return Hit();
+    }
+
+
+
+    // Begin and End for range-based for loop
+    QList<Hit>::iterator begin() { return mHits.begin(); }
+    QList<Hit>::iterator end()   { return mHits.end(); }
+    QList<Hit>::const_iterator begin() const { return mHits.begin(); }
+    QList<Hit>::const_iterator end()   const { return mHits.end(); }
+
+};
+
 class Player : public QObject
 {
     Q_OBJECT
+
+    QRandomGenerator mRnd;
 
     Logic* mLogic = nullptr;
     ChessBoard* mBoard = nullptr;
@@ -36,7 +98,41 @@ class Player : public QObject
 
     ChessFigure *move(MoveType type, bool isWhite , bool isAnimated = false);
 
-    bool strategy(bool isWhite, ChessFigure** figOut, ChessSquare** sqOut );
+
+    Hits gatherPossibleHits(bool isWhite );
+    bool isCheckmate(bool isWhite);
+
+
+    typedef struct ThreatsMapStruct {
+        // contains square and figure that can move on that square
+        QMap<ChessSquare *, ChessFigure*> map;
+
+        QList<ChessSquare*> freeSquares()
+        {
+            QList<ChessSquare*> keys = map.keys();
+            QList<ChessSquare*> result;
+            result.reserve(keys.count());
+
+            foreach( ChessSquare* key, keys ) {
+                if( !map[key] ) {
+                    result.append(key);
+                }
+            }
+
+            return result;
+        }
+    }ThreatsMap;
+
+
+    ThreatsMap gatherSafeSquares(ChessFigure* fig);
+
+    enum StrategyAnswer {
+        AllGood = 0,
+        CheckMate = 1,
+        NoMove = 2
+    };
+
+    StrategyAnswer strategy(bool isWhite, ChessFigure** figOut, ChessSquare** sqOut );
 
 public:
     explicit Player(ChessBoard* b, QObject *parent = nullptr);
@@ -51,9 +147,7 @@ public:
 
     bool simulate();
 
-
-
-
+    void printPossibleHits(bool isWhite);
 
 signals:
 };

@@ -226,6 +226,22 @@ void ChessFigure::zUp(bool is)
     }
 }
 
+int ChessFigure::value()
+{
+    switch(mRole) {
+    case King: return 100;
+    case Queen: return 9;
+    case Rook: return 5;
+    case Bishop:
+    case Knight:
+        return 3;
+    case Pawn:
+        return 1;
+    }
+
+    return 0;
+}
+
 void ChessFigure::update()
 {
     if( mSquare ) {

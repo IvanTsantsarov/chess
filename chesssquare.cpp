@@ -58,9 +58,11 @@ ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
     clearStatus();
 }
 
+/*
 QString u8str(uint symbol) {
     return QString::fromUcs4(&symbol, 1);
 }
+*/
 
 
 void ChessSquare::update()

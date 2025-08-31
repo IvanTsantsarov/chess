@@ -147,6 +147,24 @@ void ChessBoard::updateAvailableMoves()
     mLogic->gatherBoardPosibleMoves(mLogicBoard, &figArray);
 }
 
+int ChessBoard::availableFiguresCount(bool isWhite)
+{
+    return CHESS_FIGURES_TEAM_COUNT - (isWhite? mWhitePrisoners.count() : mBlackPrisoners.count());
+}
+
+Figures ChessBoard::availableFigures(bool isWhite)
+{
+    Figures result;
+    result.reserve(availableFiguresCount(isWhite));
+    for( auto i = 0; i < CHESS_FIGURES_TEAM_COUNT; i ++) {
+        ChessFigure* f = figure(!isWhite, i);
+        if( f->playing() ) {
+            result.append(f);
+        }
+    }
+    return result;
+}
+
 void ChessBoard::setFont(const QFont &fnt)
 {
     // Save map with abbriviations

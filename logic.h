@@ -153,10 +153,13 @@ const static uint16_t PossibleMovesIndicesArray[CHESS_FIGURES_COUNT]
 
 #define FLAG_BLACK  0x10
 #define FLAG_PLAYING 0x80
+#define FLAG_ENEMY 0x40
 
 #define IS_PLAYING(__sq__) ( (__sq__) & FLAG_PLAYING)
 #define IS_EMPTY(__sq__) (!IS_PLAYING(__sq__))
-#define IS_BLACK(__sq__) (__sq__ & FLAG_BLACK)
+#define IS_BLACK(__sq__) ((__sq__) & FLAG_BLACK)
+#define IS_ENEMY(__sq__) ((__sq__) & FLAG_ENEMY)
+#define TEAM_INDEX(__idx__) ((__idx__) & 0x0F)
 #define ARE_ENEMIES(__sql__, __sqr__) (IS_BLACK(__sql__) != IS_BLACK(__sqr__))
 #define IS_WHITE(__sq__) (!IS_BLACK(__sq__))
 #define SQ_ROLE(__sq__) ((__sq__) & 0xF)
@@ -238,9 +241,9 @@ struct LogicBoard {
         }
     }
 
-    inline void storeAvailableMove(LogicIndex fig, LogicSquare sq){
+    inline void storeAvailableMove(LogicIndex fig, LogicSquare sq, bool isEnemy = false){
         int count = mAvailableMovesCount[fig];
-        mAvailableMoves[PossibleMovesIndicesArray[fig] + count] = sq;
+        mAvailableMoves[PossibleMovesIndicesArray[fig] + count] = sq | (isEnemy ? FLAG_ENEMY : 0);
         mAvailableMovesCount[fig]++;
     }
 
@@ -248,7 +251,7 @@ struct LogicBoard {
         return mAvailableMovesCount[fig];
     }
 
-    inline int availableMove(LogicIndex fig, LogicIndex idx) {
+    inline LogicSquare availableMove(LogicIndex fig, LogicIndex idx) {
         return mAvailableMoves[PossibleMovesIndicesArray[fig] + idx];
     }
 
@@ -259,8 +262,8 @@ struct LogicBoard {
     void init(LogicFigures *figures);
     void clear();
     inline LogicSquare& operator[](LogicSquare idx){ return mSquares[idx]; }
-    inline LogicSquare at(LogicSquare x, LogicSquare y){ return mSquares[POS_TO_INDEX(x, y)]; }
-    inline LogicSquare at(LogicSquare index){ return mSquares[index]; }
+    inline LogicSquare square(LogicSquare x, LogicSquare y){ return mSquares[POS_TO_INDEX(x, y)]; }
+    inline LogicSquare square(LogicSquare index){ return mSquares[index]; }
 };
 
 
@@ -300,7 +303,7 @@ public:
 
 // returns true if square is empty
 inline bool Logic::storeIfEmpty(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y) {
-    LogicSquare sq = b->at(x, y);
+    LogicSquare sq = b->square(x, y);
     if( IS_EMPTY( sq ) ) {
         b->storeAvailableMove( f, POS_TO_INDEX(x, y));
         return true;
@@ -311,7 +314,7 @@ inline bool Logic::storeIfEmpty(LogicBoard *b, LogicIndex f, LogicSquare x, Logi
 
 inline void Logic::storeIfEnemy(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
 {
-    LogicSquare sq = b->at(x, y);
+    LogicSquare sq = b->square(x, y);
     if( IS_PLAYING(sq) && ARE_ENEMIES( f, sq ) ) {
         b->storeAvailableMove( f, POS_TO_INDEX(x, y) );
     }
@@ -321,7 +324,7 @@ inline void Logic::storeIfEnemy(LogicBoard *b, LogicIndex f, LogicSquare x, Logi
 // or when the square is not empty
 inline bool Logic::storeIfEmptyOrEnemy(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
 {
-    LogicSquare sq = b->at(x, y);
+    LogicSquare sq = b->square(x, y);
     if( IS_PLAYING(sq) ) {
         if( ARE_ENEMIES( f, sq ) ) {
             b->storeAvailableMove( f, POS_TO_INDEX(x, y) );

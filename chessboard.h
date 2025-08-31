@@ -13,6 +13,10 @@ class Logic;
 class LogicBoard;
 class LogicFigures;
 
+typedef QVector<ChessSquare*> Squares;
+typedef QVector<ChessFigure*> Figures;
+
+
 class ChessBoard : public QGraphicsScene
 {
     typedef struct MoveStruct {
@@ -30,7 +34,7 @@ class ChessBoard : public QGraphicsScene
     QVector<QVector<ChessSquare*>> mSquares;
     QMap<QString, ChessSquare*> mSquaresAbbr;
 
-    QVector<QVector<ChessFigure*>> mFigures;
+    QVector<Figures> mFigures;
     QMap<QString, ChessFigure*> mFiguresAbbr;
     QMap<QString, ChessFigure*> mWhitePrisoners, mBlackPrisoners;
 
@@ -111,6 +115,10 @@ public:
     inline LogicBoard* logicBoard(){ return mLogicBoard; }
 
     void updateAvailableMoves();
+    int availableFiguresCount(bool isWhite);
+    Figures availableFigures(bool isWhite);
+    Figures& team(bool isWhite) {return mFigures[isWhite ? 0 : 1];}
+
 public slots:
     void onFigurePick(DraggableRect* dr, QPointF pos);
     void onFigureMove(DraggableRect *dr, QPointF pos);
