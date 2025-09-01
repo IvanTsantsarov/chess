@@ -225,7 +225,7 @@ void MainWindow::on_btnPlay_toggled(bool checked)
             mBoard->enableFiguresPicking(false, true);
 
             mBoard->waitToPlayerMove();
-            while( mBoard->isWaitingPlayerToMove()) {
+            while( mBoard->isWaitingPlayerToMove() && !mIsFinished) {
                 // TODO: implement the battle
                 qApp->processEvents();
             }
@@ -246,7 +246,7 @@ void MainWindow::on_btnPlay_toggled(bool checked)
                 mPlayer->moveStrategic(true, true);
             }
 
-            while( mBoard->isWaitingComputerToMove()) {
+            while( mBoard->isWaitingComputerToMove() && !mIsFinished) {
                 qApp->processEvents();
             }
 
