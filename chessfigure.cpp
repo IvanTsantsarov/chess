@@ -127,17 +127,16 @@ bool ChessFigure::back()
 
 int ChessFigure::updateAvailablePositions(bool showOnTheBoard)
 {
-    LogicIndex idx = static_cast<LogicIndex>(mId);
     LogicBoard* logicBoard = board()->logicBoard();
-    int count = logicBoard->availableMovesCount(idx);
+    int count = logicBoard->availableMovesCount(mId);
     mAvailablePositions.clear();
     mAvailablePositions.reserve(count);
 
     for( int i = 0; i < count; i ++) {
-        LogicSquare pos = logicBoard->availableMove(idx, static_cast<LogicIndex>(i));
+        LogicSquare pos = logicBoard->availableMove(mId, static_cast<LogicIndex>(i));
         int x = POS_X(pos);
         int y = POS_Y(pos);
-        ChessSquare* s = board()->squareByAbbr(QString("%1%2").arg(QChar('A' + x)).arg(QChar('1' + y)));
+        ChessSquare* s = board()->squareByIndex(x, y);
         mAvailablePositions.append(s);
     }
 
