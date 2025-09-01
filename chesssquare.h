@@ -45,12 +45,11 @@ public:
 
     inline int x(){ return mX; }
     inline int y(){ return mY; }
-    inline int y_chess(){ return CHESS_SIDE_SQUARES - 1 - mY; }
 
     inline int xc(){ return mX + 'a'; }
     inline int xcc(){ return mX + 'A'; }
     inline int yc(){ return mY + '1'; }
-    inline bool isBlack(){ return !mIsWhite; }
+
     void resize(int x, int y, int sz);
     inline ChessFigure* figure(){ return mFigure; }
     inline bool isEmpty() { return nullptr == mFigure; }

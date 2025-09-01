@@ -40,10 +40,10 @@ void ChessBoard::imprison(ChessFigure *fig)
 {
     fig->exit();
 
-    if( fig->isWhite() ) {
-        mWhitePrisoners[fig->abbr()] = fig;
-    }else {
+    if( fig->isBlack() ) {
         mBlackPrisoners[fig->abbr()] = fig;
+    }else {
+        mWhitePrisoners[fig->abbr()] = fig;
     }
 
     mw()->imprison(fig);
@@ -71,35 +71,28 @@ ChessBoard::ChessBoard(QObject *parent, QColor blackColor, QColor whiteColor, QC
         for( auto x = 0; x < CHESS_SIDE_SQUARES; x ++) {
             ChessSquare* square = new ChessSquare( this, x, y );
             mSquares[y][x] = square;
-        }
-    }
-
-    for( auto y = 0; y < CHESS_SIDE_SQUARES; y ++) {
-        for( auto x = 0; x < CHESS_SIDE_SQUARES; x ++) {
-            ChessSquare* square = mSquares[y][x];
-            QString abbr = square->abbr();
-            mSquaresAbbr[abbr] = square;
+            mSquaresAbbr[square->abbr()] = square;
         }
     }
 
     // Create Figures
     for( auto ti = 0; ti < CHESS_TEAMS; ti ++ ) {
-        bool isWhite = ti < 1;
+        bool isBlack = ti;
         QVector<ChessFigure*> teamFigures = QVector<ChessFigure*>(CHESS_FIGURES_TEAM_COUNT);
 
         // Create others
-        teamFigures[0] = new FigureRook(this, isWhite, 0);
-        teamFigures[1] = new FigureKnight(this, isWhite, 0);
-        teamFigures[2] = new FigureBishop(this, isWhite, 0);
-        teamFigures[3] = new FigureKing(this, isWhite);
-        teamFigures[4] = new FigureQueen(this, isWhite);
-        teamFigures[5] = new FigureBishop(this, isWhite, 1);
-        teamFigures[6] = new FigureKnight(this, isWhite, 1);
-        teamFigures[7] = new FigureRook(this, isWhite, 1);
+        teamFigures[0] = new FigureRook(this, isBlack, 0);
+        teamFigures[1] = new FigureKnight(this, isBlack, 0);
+        teamFigures[2] = new FigureBishop(this, isBlack, 0);
+        teamFigures[3] = new FigureKing(this, isBlack);
+        teamFigures[4] = new FigureQueen(this, isBlack);
+        teamFigures[5] = new FigureBishop(this, isBlack, 1);
+        teamFigures[6] = new FigureKnight(this, isBlack, 1);
+        teamFigures[7] = new FigureRook(this, isBlack, 1);
 
         // Create pawns
         for( auto fi = 0; fi < CHESS_SIDE_SQUARES; fi ++ ) {
-            teamFigures[CHESS_SIDE_SQUARES + fi] = new FigurePawn(this, isWhite, fi);
+            teamFigures[CHESS_SIDE_SQUARES + fi] = new FigurePawn(this, isBlack, fi);
         }
 
         for( auto fi = 0; fi < CHESS_FIGURES_TEAM_COUNT; fi ++ ) {
@@ -141,23 +134,23 @@ void ChessBoard::updateAvailableMoves()
             continue;
         }
 
-        figArray.mFigures[i] = POS_TO_INDEX(f->square()->x(), f->square()->y_chess()) | FLAG_PLAYING;
+        figArray.mFigures[i] = POS_TO_INDEX(f->square()->x(), f->square()->y()) | FLAG_PLAYING;
     }
 
     mLogic->gatherBoardPosibleMoves(mLogicBoard, &figArray);
 }
 
-int ChessBoard::availableFiguresCount(bool isWhite)
+int ChessBoard::availableFiguresCount(bool isBlack)
 {
-    return CHESS_FIGURES_TEAM_COUNT - (isWhite? mWhitePrisoners.count() : mBlackPrisoners.count());
+    return CHESS_FIGURES_TEAM_COUNT - (isBlack? mBlackPrisoners.count() : mWhitePrisoners.count());
 }
 
-Figures ChessBoard::availableFigures(bool isWhite)
+Figures ChessBoard::availableFigures(bool isBlack)
 {
     Figures result;
-    result.reserve(availableFiguresCount(isWhite));
+    result.reserve(availableFiguresCount(isBlack));
     for( auto i = 0; i < CHESS_FIGURES_TEAM_COUNT; i ++) {
-        ChessFigure* f = figure(!isWhite, i);
+        ChessFigure* f = figure(isBlack, i);
         if( f->playing() ) {
             result.append(f);
         }
@@ -192,7 +185,7 @@ void ChessBoard::resize(int sideSize)
     for( auto y = 0; y < CHESS_SIDE_SQUARES; y ++) {
         for( auto x = 0; x < CHESS_SIDE_SQUARES; x ++) {
             ChessSquare* square = mSquares[y][x];
-            square->resize(x * mSquareSide, y * mSquareSide, mSquareSide);
+            square->resize(x * mSquareSide, (CHESS_SIDE_SQUARES - 1 - y) * mSquareSide, mSquareSide);
         }
     }
 
@@ -273,7 +266,7 @@ ChessSquare *ChessBoard::pointToSquare(QPointF pt)
 {
     QPointF offset = sceneRect().topLeft();
     int x = (pt.x() - offset.x()) / mSquareSide;
-    int y = (pt.y() - offset.y()) / mSquareSide;
+    int y = CHESS_SIDE_SQUARES - (pt.y() - offset.y()) / mSquareSide;
 
     if( 0 > x || x >= CHESS_SIDE_SQUARES) {
         return nullptr;
@@ -335,7 +328,7 @@ ChessFigure * ChessBoard::move(ChessFigure *f, ChessSquare *toSquare, bool isRec
 
     // Check for game over
     if( targetFigure && targetFigure->isKing() ) {
-        mw()->onGameOver( targetFigure->isWhite(), mMoves.count() );
+        mw()->onGameOver( targetFigure->isBlack(), mMoves.count() );
     }
 
     updateAvailableMoves();
@@ -343,23 +336,11 @@ ChessFigure * ChessBoard::move(ChessFigure *f, ChessSquare *toSquare, bool isRec
     return targetFigure;
 }
 
-ChessFigure *ChessBoard::selectRandomFigure(bool withWhites)
+ChessFigure *ChessBoard::selectRandomFigure(bool withBlacks)
 {
-    int availableFiguresCount = CHESS_FIGURES_TEAM_COUNT -
-                                (withWhites ? mWhitePrisoners.count() : mBlackPrisoners.count());
-
-
-    QVector<ChessFigure*> &figures = withWhites ? mFigures[0] : mFigures[1];
-    QVector<ChessFigure*> availableFigures;
-    availableFigures.reserve(availableFiguresCount);
-    foreach(ChessFigure* f, figures) {
-        if( f->playing() ) {
-            availableFigures.append(f);
-        }
-    }
-
-    int rndIndex = (availableFiguresCount - 1) * rand() / RAND_MAX;
-    return availableFigures[rndIndex];
+    Figures figures = availableFigures(withBlacks);
+    int rndIndex = (figures.count() - 1) * rand() / RAND_MAX;
+    return figures[rndIndex];
 }
 
 void ChessBoard::replayReset()
@@ -474,7 +455,6 @@ void ChessBoard::onFigureDrop(DraggableRect *dr, QPointF pos)
         mActiveFigureAvailableSquare->clearDropFlag();
     }
 
-
     ChessSquare* newSquare = pointToSquare(pos);
 
     if( !newSquare || !mActiveFigure->isOnAvailablePositionsList(newSquare) ) {
@@ -502,21 +482,22 @@ void ChessBoard::onBlink()
 }
 
 
-void ChessBoard::enableFiguresPicking(bool isWhite, bool is )
+void ChessBoard::enableFiguresPicking(bool isBlack, bool is )
 {
-    if( isWhite ) {
-        mIsWhiteEnabledPicking = is;
-    }else {
+    if( isBlack ) {
         mIsBlackEnabledPicking = is;
+    }else {
+        mIsWhiteEnabledPicking = is;
     }
 
-    QVector<ChessFigure*>& figures = mFigures[isWhite ? 0 : 1];
+    QVector<ChessFigure*>& figures = team(isBlack);
     foreach(ChessFigure* f, figures) {
         f->enablePicking(is);
     }
 }
 
-ChessFigure *ChessBoard::king(bool isWhite)
+ChessFigure *ChessBoard::king(bool isBlack)
 {
-    return mFiguresAbbr[QString(isWhite? "WK" : "BK")];
+    return mFiguresAbbr[QString(isBlack? "BK" : "WK")];
 }
+

@@ -5,7 +5,7 @@
 #include "chessfigure.h"
 #include "logic.h"
 
-ChessFigure *Player::move(MoveType type, bool isWhite, bool isAnimated)
+ChessFigure *Player::move(MoveType type, bool isBlack, bool isAnimated)
 {
     bool moveCompleted = false;
     ChessFigure* targetHit = nullptr;
@@ -17,7 +17,7 @@ ChessFigure *Player::move(MoveType type, bool isWhite, bool isAnimated)
         switch(type) {
         case Random:
             do {
-                selFigure = mBoard->selectRandomFigure(isWhite);
+                selFigure = mBoard->selectRandomFigure(isBlack);
             }while(!selFigure->updateAvailablePositions(false) );
 
             selSquare = selFigure->randomAvailablePosition();
@@ -26,9 +26,9 @@ ChessFigure *Player::move(MoveType type, bool isWhite, bool isAnimated)
         case Strategic:
         case DeepMind:
         {
-            StrategyAnswer answer = strategy(isWhite, &selFigure, &selSquare);
+            StrategyAnswer answer = strategy(isBlack, &selFigure, &selSquare);
             if( answer == NoMove ) {
-                qDebug() << "No move available for " << (isWhite ? "Whites":"Blacks");
+                qDebug() << "No move available for " << (isBlack ? "Blacks":"Whites");
                 return nullptr;
             }
 
@@ -51,17 +51,16 @@ ChessFigure *Player::move(MoveType type, bool isWhite, bool isAnimated)
     return targetHit;
 }
 
-Hits Player::gatherPossibleHits(bool isWhite)
+Hits Player::gatherPossibleHits(bool isBlack)
 {
     Hits hits;
     
     LogicBoard* lb = mBoard->logicBoard();
     for( auto i = 0; i < CHESS_FIGURES_TEAM_COUNT; i ++) {
-        LogicIndex fi = static_cast<LogicIndex>(isWhite? i : i + CHESS_FIGURES_TEAM_COUNT);
-        ChessFigure* currentFigure = mBoard->figure(!isWhite, i);
-        int count = lb->availableMovesCount(fi );
+        ChessFigure* currentFigure = mBoard->figure(isBlack, i);
+        int count = lb->availableMovesCount( currentFigure->id() );
         for( int mi = 0; mi < count; mi ++) {
-            LogicSquare sqPos = lb->availableMove(fi, static_cast<LogicIndex>(mi));
+            LogicSquare sqPos = lb->availableMove( currentFigure->id(), static_cast<LogicIndex>(mi));
             LogicSquare sqContent = lb->square(sqPos);
 
             if( IS_EMPTY(sqContent) ) {
@@ -83,7 +82,7 @@ Hits Player::gatherPossibleHits(bool isWhite)
 
 
 
-bool Player::isCheckmate(bool isWhite)
+bool Player::isCheckmate(bool isBlack)
 {
 
     return false;
@@ -93,24 +92,29 @@ Player::ThreatsMap Player::gatherSafeSquares(ChessFigure* fig )
 {
     ThreatsMap map;
 
+    bool enemyColor = !fig->isBlack();
     LogicBoard* lb = mBoard->logicBoard();
-    LogicIndex idx = static_cast<LogicIndex>(fig->id());
 
     // gather all available moves of threated figure
-    int count = lb->availableMovesCount(idx);
+    int count = lb->availableMovesCount(fig->id());
+
+    // do not proceed if no options for the figure
+    if( !count) {
+        return map;
+    }
+
     for( int mi = 0; mi < count; mi ++) {
-        LogicSquare sqPos = lb->availableMove(idx, static_cast<LogicIndex>(mi));
+        LogicSquare sqPos = lb->availableMove(fig->id(), static_cast<LogicIndex>(mi));
         ChessSquare* sq = mBoard->squareByIndex(POS_X(sqPos), POS_Y(sqPos));
         map.map.insert(sq, nullptr);
     }
 
     // examine available moves for possible hits and mark the square as not not available (false)
     for( auto i = 0; i < CHESS_FIGURES_TEAM_COUNT; i ++) {
-        LogicIndex fi = static_cast<LogicIndex>(!fig->isWhite()? i : i + CHESS_FIGURES_TEAM_COUNT);
-        ChessFigure* currentFigure = mBoard->figure(!fig->isWhite(), i);
-        int count = lb->availableMovesCount(fi);
+        ChessFigure* currentFigure = mBoard->figure(enemyColor, i);
+        int count = lb->availableMovesCount(currentFigure->id());
         for( int mi = 0; mi < count; mi ++) {
-            LogicSquare sqPos = lb->availableMove(fi, static_cast<LogicIndex>(mi));
+            LogicSquare sqPos = lb->availableMove(currentFigure->id(), static_cast<LogicIndex>(mi));
             ChessSquare* sq = mBoard->squareByIndex(POS_X(sqPos), POS_Y(sqPos));
             if( map.map.contains(sq)){
                 map.map[sq] = currentFigure;
@@ -139,19 +143,19 @@ bool Player::simulate()
         return false;
     }
 
-    bool isWhite = true;
-    ChessFigure* fig = moveRandom(isWhite);
+    bool isBlack = false;
+    ChessFigure* fig = moveRandom(isBlack);
     while( !fig || (fig && !fig->isKing()) ) {
-        isWhite = !isWhite;
-        fig = moveRandom(isWhite);
+        isBlack = !isBlack;
+        fig = moveRandom(isBlack);
     }
 
     return true;
 }
 
-void Player::printPossibleHits(bool isWhite)
+void Player::printPossibleHits(bool isBlack)
 {
-    Hits threads = gatherPossibleHits(isWhite);
+    Hits threads = gatherPossibleHits(isBlack);
     if( threads.anyHits() ) {
         for( Hits::Hit& hit : threads) {
             qDebug() << hit.figure->abbr() << "->" << hit.target->abbr();
@@ -163,13 +167,13 @@ void Player::printPossibleHits(bool isWhite)
 }
 
 
-Player::StrategyAnswer Player::strategy(bool isWhite, ChessFigure **figOut, ChessSquare **sqOut)
+Player::StrategyAnswer Player::strategy(bool isBlack, ChessFigure **figOut, ChessSquare **sqOut)
 {
     ChessFigure* fig = nullptr;
     ChessSquare* sq = nullptr;
 
-    Hits threads = gatherPossibleHits(!isWhite);
-    Hits hits = gatherPossibleHits(isWhite);
+    Hits threads = gatherPossibleHits(!isBlack);
+    Hits hits = gatherPossibleHits(isBlack);
 
     auto setupResult = [&figOut, &sqOut](const Hits::Hit& hit) {
         *figOut = hit.figure;
@@ -178,7 +182,7 @@ Player::StrategyAnswer Player::strategy(bool isWhite, ChessFigure **figOut, Ches
 
     // if check is raised
     if( threads.isCheck() ) {
-        ChessFigure* king = mBoard->king(isWhite);
+        ChessFigure* king = mBoard->king(isBlack);
         ThreatsMap map = gatherSafeSquares(king);
         QList<ChessSquare*> freeSquares = map.freeSquares();
 
@@ -196,8 +200,14 @@ Player::StrategyAnswer Player::strategy(bool isWhite, ChessFigure **figOut, Ches
         if( !freeSquares.count() ) {
             return CheckMate;
         }
+
+        if( freeSquares.count() == 1 ) {
+            *sqOut = freeSquares[0];
+        }else{
+            *sqOut = freeSquares[mRnd.bounded(0, freeSquares.count()-1)];
+        }
+
         *figOut = king;
-        *sqOut = freeSquares[mRnd.bounded(0, freeSquares.count()-1)];
         return AllGood;
     }
 
@@ -207,7 +217,7 @@ Player::StrategyAnswer Player::strategy(bool isWhite, ChessFigure **figOut, Ches
         return AllGood;
     }
 
-    Figures figures = mBoard->team(isWhite);
+    Figures figures = mBoard->availableFigures(isBlack);
 
     while( !sq) {
 

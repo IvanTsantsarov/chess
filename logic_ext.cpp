@@ -14,7 +14,7 @@ LogicBoard::LogicBoard(ChessBoard *board)
             ChessFigure* figure = board->figure(ti, fi);
             ChessSquare* square = figure->square();
             if( square ) {
-                figures.settle( square->x(), square->y_chess(), static_cast<LogicIndex>(index++), true );
+                figures.settle( square->x(), square->y(), static_cast<LogicIndex>(index++), true );
             }else {
                 figures.settle( 0, 0, static_cast<LogicIndex>(index++), false );
             }

@@ -27,20 +27,20 @@ ChessSquare::ChessSquare(ChessBoard* b, int x, int y) :
     ChessElement(b),
     mX(x), mY(y)
 {
-    mIsWhite = mX & 1 ? mY & 1 : !(mY & 1);
+    mIsBlack = mX & 1 ? mY & 1 : !(mY & 1);
 
     mItem = new QGraphicsRectItem();
-    setPen( mIsWhite? mBoard->whiteColor() : mBoard->blackColor() );
-    mItem->setBrush( QBrush(mIsWhite? mBoard->whiteColor() : mBoard->blackColor()) );
+    setPen( mIsBlack? mBoard->blackColor() : mBoard->whiteColor() );
+    mItem->setBrush( QBrush(mIsBlack? mBoard->blackColor() : mBoard->whiteColor()) );
     mBoard->addItem(mItem);
 
     mItem->setZValue(Z_BOTTOM);
 
     mAbbrH = QChar(mX + 'A');
-    mAbbrV = QChar((CHESS_SIDE_SQUARES - 1) - mY + '1');
+    mAbbrV = QChar(mY + '1');
     mAbbr = QString("%1%2").arg(mAbbrH).arg(mAbbrV);
 
-    if( mY == (CHESS_SIDE_SQUARES-1)) {
+    if( !mY ) {
         mText = new QGraphicsSimpleTextItem(mAbbrH);
         mText->setZValue(Z_BOTTOM);
         mBoard->addItem(mText);
@@ -211,7 +211,7 @@ void ChessSquare::setDropFlag()
 
 void ChessSquare::clearDropFlag()
 {
-    setPen( mIsWhite? mBoard->whiteColor() : mBoard->blackColor() );
+    setPen( mIsBlack? mBoard->blackColor() : mBoard->whiteColor() );
     mItem->setZValue(Z_MIDDLE);
 }
 

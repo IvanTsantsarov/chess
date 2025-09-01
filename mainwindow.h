@@ -46,7 +46,7 @@ public:
 
     void addLog(const QString& str);
     void setStatus(const QString& str);
-    void onGameOver(bool isWhiteWins, int movesCount);
+    void onGameOver(bool isBlackWins, int movesCount);
     void imprison(ChessFigure* fig);
 protected:
     void resizeEvent(QResizeEvent* event);

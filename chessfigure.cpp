@@ -10,24 +10,24 @@
 #define WHITE_KING_UNICODE 0x2654
 
 
-ChessFigure::ChessFigure(ChessBoard* b, FigureRole r, QChar imageLetter, bool isW , int i) :
+ChessFigure::ChessFigure(ChessBoard* b, FigureRole r, QChar imageLetter, bool isB, int i) :
     ChessElement(b),
-    DraggableRect( QString("://res/%1%2.svg").arg(isW ? "W" : "B").arg(imageLetter) ),
+    DraggableRect( QString("://res/%1%2.svg").arg(isB ? "B" : "W").arg(imageLetter) ),
     mRole(r), mIndex(i)
 {
-    mIsWhite = isW;
+    mIsBlack = isB;
 
     switch(r) {
-    case FigureRole::Rook: mId = i ? 7 : 0; break;
-    case FigureRole::Knight: mId = i ? 6 : 1; break;
-    case FigureRole::Bishop: mId = i ? 5 : 2; break;
-    case FigureRole::King: mId = 3; break;
-    case FigureRole::Queen: mId = 4; break;
-    case FigureRole::Pawn: mId = CHESS_SIDE_SQUARES + mIndex; break;
+    case FigureRole::Rook: mId = i ? LogicIndex::WRR : LogicIndex::WRL; break;
+    case FigureRole::Knight: mId = i ? LogicIndex::WKR : LogicIndex::WKL; break;
+    case FigureRole::Bishop: mId = i ? LogicIndex::WBR : LogicIndex::WBL; break;
+    case FigureRole::King: mId = LogicIndex::WK; break;
+    case FigureRole::Queen: mId = LogicIndex::WQ; break;
+    case FigureRole::Pawn: mId = static_cast<LogicIndex>(CHESS_SIDE_SQUARES + mIndex); break;
     }
 
-    if( !isW) {
-        mId += CHESS_FIGURES_TEAM_COUNT;
+    if( isB ) {
+        mId = static_cast<LogicIndex>(mId + CHESS_FIGURES_TEAM_COUNT);
     }
 
     zUp(false);

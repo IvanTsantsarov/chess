@@ -87,9 +87,9 @@ public:
     QColor groundColor(){ return mColorGr; }
     QColor selColor(){ return mColorSel; }
 
-    ChessFigure* figure(bool isBlack, int index){ return mFigures[static_cast<int>(isBlack)][index]; }
+    ChessFigure* figure(bool isBlack, int index){ return mFigures[isBlack][index]; }
     inline ChessFigure* figure(const QString& abbr){ return mFiguresAbbr[abbr]; }
-    ChessFigure* selectRandomFigure(bool withWhites);
+    ChessFigure* selectRandomFigure(bool withBlacks);
 
 
     void replayReset();
@@ -100,12 +100,12 @@ public:
     bool replayIsStarting(){ return !mCurrentMove; };
     bool isAnimatingReplay(){ return mIsAnimatingReplay; }
 
-    void enableFiguresPicking(bool isWhite, bool is = true);
+    void enableFiguresPicking(bool isBlack, bool is = true);
     void waitToPlayerMove() { mIsWaitPlayerToMove = true; }
     bool isWaitingPlayerToMove() { return mIsWaitPlayerToMove;}
-    bool isWaitingComputerToMove() { return !mIsWaitComputerMove;}
+    bool isWaitingComputerToMove() { return mIsWaitComputerMove;}
 
-    ChessFigure* king(bool isWhite);
+    ChessFigure* king(bool isBlack);
 
     void playAnimatedComputerMove(ChessFigure *fig, ChessSquare *sq);
 
@@ -115,9 +115,9 @@ public:
     inline LogicBoard* logicBoard(){ return mLogicBoard; }
 
     void updateAvailableMoves();
-    int availableFiguresCount(bool isWhite);
-    Figures availableFigures(bool isWhite);
-    Figures& team(bool isWhite) {return mFigures[isWhite ? 0 : 1];}
+    int availableFiguresCount(bool isBlack);
+    Figures availableFigures(bool isBlack);
+    Figures& team(bool isBlack) {return mFigures[isBlack];}
 
 public slots:
     void onFigurePick(DraggableRect* dr, QPointF pos);

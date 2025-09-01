@@ -33,10 +33,10 @@ void MainWindow::setStatus(const QString &str)
     ui->statusbar->showMessage(str);
 }
 
-void MainWindow::onGameOver(bool isWhiteWins, int movesCount)
+void MainWindow::onGameOver(bool isBlackWins, int movesCount)
 {
     QString txt = QString("Game finished and %1 wins after %2 moves!")
-    .arg(isWhiteWins ? "Whites" : "Blacks" )
+                      .arg(isBlackWins ? "Blacks" : "Whites" )
     .arg(movesCount);
 
     QMessageBox::information(this, "Congrats!", txt, QMessageBox::Ok);
@@ -123,6 +123,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
 {
     mIsFinished = true;
     ui->btnPlay->setChecked(false);
+    _exit(0); // TODO: this should be fixed
 }
 
 void MainWindow::resizeEvent(QResizeEvent *event)
@@ -214,15 +215,14 @@ void MainWindow::on_btnPlay_toggled(bool checked)
     mIsFinished = !checked;
 
     while( ui->btnPlay->isChecked() ) {
-        bool isWhites = true;
         ui->listLog->clear();
         mBoard->settleBoard();
-        mBoard->enableFiguresPicking(false, false);
+        mBoard->enableFiguresPicking(true, false);
 
         while(!mIsFinished) {
             setStatus("Waiting your move with whites...");
 
-            mBoard->enableFiguresPicking(true, true);
+            mBoard->enableFiguresPicking(false, true);
 
             mBoard->waitToPlayerMove();
             while( mBoard->isWaitingPlayerToMove()) {
@@ -231,7 +231,6 @@ void MainWindow::on_btnPlay_toggled(bool checked)
             }
 
             if( !mBoard->king(false)->playing() ) {
-                mBoard->enableFiguresPicking(false, true);
                 ui->btnPlay->setChecked(false);
                 return;
             }
@@ -241,13 +240,10 @@ void MainWindow::on_btnPlay_toggled(bool checked)
             setStatus("Responding to your move...");
 
             if( ui->radioDiffIdiot->isChecked() ) {
-                mPlayer->moveRandom(false, true);
+                mPlayer->moveRandom(true, true);
             }else
             if( ui->radioDiffKid->isChecked() ) {
-                mPlayer->moveStrategic(false, true);
-            }else
-            if( ui->radioDiffStudent->isChecked() )
-                mPlayer->moveStrategic(false, true);{
+                mPlayer->moveStrategic(true, true);
             }
 
             while( mBoard->isWaitingComputerToMove()) {

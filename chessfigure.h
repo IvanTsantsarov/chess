@@ -26,7 +26,7 @@ private:
 protected:
     FigureRole mRole;
     int mIndex = 0;
-    int mId = 0;
+    LogicIndex mId;
 
     void availablePositionsIncremental(ChessPositions& positions, int dx, int dy);
     void availableDiagonals(ChessPositions& positions);
@@ -39,7 +39,7 @@ public:
     ChessFigure(ChessBoard *b, FigureRole r, QChar imageLetter, bool isW, int i = 0 );
     void update();
     inline ChessSquare* square(){ return mSquare; }
-    inline QChar abbrColor() { return mIsWhite ? 'W' : 'B'; }
+    inline QChar abbrColor() { return mIsBlack ? 'B' : 'W'; }
     inline int index(){ return mIndex; }
 
     void settle(ChessSquare* onSquare);
@@ -47,7 +47,7 @@ public:
     bool back();
 
     inline bool playing(){ return nullptr != mSquare;}
-    inline bool isEnemy( ChessFigure* f){ return f->isWhite() != isWhite(); }
+    inline bool isEnemy( ChessFigure* f){ return f->mIsBlack != mIsBlack; }
 
     // virtual int updateAvailablePositions(bool showOnTheBoard = true) = 0;
     int updateAvailablePositions(bool showOnTheBoard = true);
@@ -73,7 +73,8 @@ public:
     virtual QString roleString() = 0;
     int value();
 
-    inline int id(){ return mId; }
+    inline LogicIndex id(){ return mId; }
+
 };
 
 #endif // CHESSFIGURE_H

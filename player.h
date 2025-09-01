@@ -96,11 +96,11 @@ class Player : public QObject
         ChessFigure* figure = nullptr;
     }Move;
 
-    ChessFigure *move(MoveType type, bool isWhite , bool isAnimated = false);
+    ChessFigure *move(MoveType type, bool isBlack , bool isAnimated = false);
 
 
-    Hits gatherPossibleHits(bool isWhite );
-    bool isCheckmate(bool isWhite);
+    Hits gatherPossibleHits(bool isBlack );
+    bool isCheckmate(bool isBlack);
 
 
     typedef struct ThreatsMapStruct {
@@ -132,22 +132,22 @@ class Player : public QObject
         NoMove = 2
     };
 
-    StrategyAnswer strategy(bool isWhite, ChessFigure** figOut, ChessSquare** sqOut );
+    StrategyAnswer strategy(bool isBlack, ChessFigure** figOut, ChessSquare** sqOut );
 
 public:
     explicit Player(ChessBoard* b, QObject *parent = nullptr);
     ~Player();
 
-    ChessFigure *moveRandom(bool isWhite , bool isAnimated = false) { return move(MoveType::Random, isWhite, isAnimated); }
+    ChessFigure *moveRandom(bool isBlack , bool isAnimated = false) { return move(MoveType::Random, isBlack, isAnimated); }
 
-    ChessFigure *moveStrategic(bool isWhite , bool isAnimated = false) { return move(MoveType::Strategic, isWhite, isAnimated); }
+    ChessFigure *moveStrategic(bool isBlack, bool isAnimated = false) { return move(MoveType::Strategic, isBlack, isAnimated); }
 
-    ChessFigure *moveDeep(bool isWhite , bool isAnimated = false){ return move(MoveType::DeepMind, isWhite, isAnimated); }
+    ChessFigure *moveDeep(bool isBlack, bool isAnimated = false){ return move(MoveType::DeepMind, isBlack, isAnimated); }
 
 
     bool simulate();
 
-    void printPossibleHits(bool isWhite);
+    void printPossibleHits(bool isBlack);
 
 signals:
 };
