@@ -207,7 +207,7 @@ void Logic::gatherPawn(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y
 {
     bool isWhite = IS_WHITE(f);
 
-    // Interchange of the pawn and other figure should be hanle before this
+    // Interchange of the pawn and other figure should be hanled before this
     if( isWhite ) {
         if( 7 <= y ) {
             return;
