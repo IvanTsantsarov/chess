@@ -123,7 +123,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
 {
     mIsFinished = true;
     ui->btnPlay->setChecked(false);
-    _exit(0); // TODO: this should be fixed
+    qApp->exit(0); // TODO: this should be fixed
 }
 
 void MainWindow::resizeEvent(QResizeEvent *event)
