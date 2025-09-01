@@ -224,11 +224,11 @@ void Logic::gatherPawn(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y
         // store the jump in the begining
         if( isWhite ) {
             if( 2 == y ) {
-                storeIfEmptyOrEnemy(b, f, x, y + 1);
+                storeIfEmpty(b, f, x, y + 1);
             }
         }else {
             if( 5 == y ) {
-                storeIfEmptyOrEnemy(b, f, x, y - 1);
+                storeIfEmpty(b, f, x, y - 1);
             }
         }
     }

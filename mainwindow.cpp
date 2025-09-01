@@ -250,7 +250,6 @@ void MainWindow::on_btnPlay_toggled(bool checked)
                 qApp->processEvents();
             }
 
-            mPlayer->printPossibleHits(true);
         }
     }
 }
