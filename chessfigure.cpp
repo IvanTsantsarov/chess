@@ -38,46 +38,6 @@ ChessFigure::ChessFigure(ChessBoard* b, FigureRole r, QChar imageLetter, bool is
 }
 
 
-void ChessFigure::availablePositionsIncremental(ChessPositions &positions, int dx, int dy)
-{
-    int x = square()->x() + dx;
-    int y = square()->y() + dy;
-    ChessSquare* s = mBoard->squareByIndex(x, y);
-
-    while(s) {
-
-        if( s->isEmpty() ) {
-            positions.append(s);
-
-        }else {
-            if( s->figure()->isEnemy(this) ) {
-                positions.append(s);
-            }
-            break;
-        }
-
-        x += dx;
-        y += dy;
-        s = mBoard->squareByIndex(x, y);
-    }
-}
-
-void ChessFigure::availableDiagonals(ChessPositions &positions)
-{
-    availablePositionsIncremental(positions, -1, -1);
-    availablePositionsIncremental(positions, -1, +1);
-    availablePositionsIncremental(positions, +1, +1);
-    availablePositionsIncremental(positions, +1, -1);
-}
-
-void ChessFigure::availableStraights(ChessPositions &positions)
-{
-    availablePositionsIncremental(positions, -1, 0);
-    availablePositionsIncremental(positions, +1, 0);
-    availablePositionsIncremental(positions, 0, +1);
-    availablePositionsIncremental(positions, 0, -1);
-}
-
 
 
 void ChessFigure::settle(ChessSquare *onSquare)
@@ -204,6 +164,26 @@ ChessSquare *ChessFigure::randomAvailablePosition()
 
     int index = (mAvailablePositions.count()-1) * rand() / RAND_MAX;
     return mAvailablePositions[index];
+}
+
+int ChessFigure::updateProtectors()
+{
+    if( !playing() ) {
+        return 0;
+    }
+
+    LogicBoard* logicBoard = board()->logicBoard();
+    int count = logicBoard->protectorsCount(mId);
+    mProtectors.clear();
+    mProtectors.reserve(count);
+
+    for( int i = 0; i < count; i ++) {
+        LogicFigure fig = logicBoard->protector(mId, static_cast<LogicIndex>(i));
+        ChessFigure* s = board()->figure(fig);
+        mProtectors.append(s);
+    }
+
+    return mProtectors.count();
 }
 
 

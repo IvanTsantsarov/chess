@@ -28,10 +28,8 @@ protected:
     int mIndex = 0;
     LogicIndex mId;
 
-    void availablePositionsIncremental(ChessPositions& positions, int dx, int dy);
-    void availableDiagonals(ChessPositions& positions);
-    void availableStraights(ChessPositions& positions);
     ChessPositions mAvailablePositions;
+    QVector<ChessFigure*> mProtectors;
 
 public:
     ChessFigure(ChessBoard *b, FigureRole r, QChar imageLetter, bool isW, int i = 0 );
@@ -57,11 +55,11 @@ public:
     ChessSquare* closestAvailableSquare(const QPointF &toPoint);
     ChessSquare* randomAvailablePosition();
 
-
-
     inline bool isOnAvailablePositionsList(ChessSquare* toSquare) {
         return mAvailablePositions.contains(toSquare);
     }
+
+    int updateProtectors();
 
     QPropertyAnimation* animateToPosition(QPointF pt);
     void zUp(bool is = true);

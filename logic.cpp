@@ -47,7 +47,7 @@ void LogicBoard::init(LogicFigures *figures)
 
     for( auto i = 0; i < CHESS_FIGURES_COUNT; i ++) {
         LogicSquare idx = SQ_IDX(figures->at(i));
-        mSquares[idx] = i | FLAG_PLAYING;
+        mSquares[idx] = static_cast<LogicFigure>(i | FLAG_PLAYING) ;
     }
 }
 
@@ -55,7 +55,7 @@ void LogicBoard::init(LogicFigures *figures)
 void LogicBoard::clear()
 {
     for( auto i = 0; i < CHESS_ALL_SQUARES; i ++) {
-        mSquares[i] = 0;
+        mSquares[i] = LogicIndex::NONE;
     }
 }
 

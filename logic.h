@@ -41,6 +41,7 @@
 typedef uint8_t LogicSquare;
 
 typedef enum LogicIndex {
+    NONE = 0x1,
     WRL = 0x0,
     WKL = 0x1,
     WBL = 0x2,
@@ -227,13 +228,13 @@ class ChessBoard;
 class ChessFigure;
 
 struct LogicBoard {
-    LogicSquare mSquares[CHESS_ALL_SQUARES];
+    LogicFigure mSquares[CHESS_ALL_SQUARES];
 
     LogicSquare mAvailableMoves[POSSIBLE_MOVES_ALL] = {0};
     LogicSquare mAvailableMovesCount[CHESS_FIGURES_COUNT] = {0};
 
-    LogicSquare mProtectingMoves[POSSIBLE_MOVES_ALL] = {0};
-    LogicSquare mProtectingMovesCount[CHESS_FIGURES_COUNT] = {0};
+    LogicFigure mProtectors[POSSIBLE_MOVES_ALL];
+    LogicSquare mProtectorsCount[CHESS_FIGURES_COUNT] = {0};
 
     void clearAvailableMoves() {
         for( auto i = 0; i < POSSIBLE_MOVES_ALL; i ++ ) {
@@ -261,21 +262,21 @@ struct LogicBoard {
 
     bool isAvailableMove(bool isBlack, const LogicIndex sqIndex);
 
-    inline void storeProtectingMove(LogicIndex fig, LogicSquare sq){
-        int count = mProtectingMovesCount[fig];
-        mProtectingMoves[PossibleMovesIndicesArray[fig] + count] = sq;
-        mProtectingMovesCount[fig]++;
+    inline void storeProtector(LogicIndex fig, LogicFigure idx){
+        int count = mProtectorsCount[fig];
+        mProtectors[PossibleMovesIndicesArray[fig] + count] = idx;
+        mProtectorsCount[fig]++;
     }
 
-    inline int protectingMovesCount(LogicIndex fig) {
-        return mProtectingMovesCount[fig];
+    inline int protectorsCount(LogicIndex fig) {
+        return mProtectorsCount[fig];
     }
 
-    inline LogicSquare protectingMove(LogicIndex fig, LogicIndex idx) {
-        return mProtectingMoves[PossibleMovesIndicesArray[fig] + idx];
+    inline LogicFigure protector(LogicIndex fig, LogicIndex idx) {
+        return mProtectors[PossibleMovesIndicesArray[fig] + idx];
     }
 
-    bool isProtectingMove(bool isBlack, const LogicIndex sqIndex);
+    bool isProtected(bool isBlack, const LogicIndex sqIndex );
 
 
     LogicBoard();
@@ -283,9 +284,9 @@ struct LogicBoard {
     LogicBoard(ChessBoard* board);
     void init(LogicFigures *figures);
     void clear();
-    inline LogicSquare& operator[](LogicSquare idx){ return mSquares[idx]; }
-    inline LogicSquare square(LogicSquare x, LogicSquare y){ return mSquares[POS_TO_INDEX(x, y)]; }
-    inline LogicSquare square(LogicSquare index){ return mSquares[index]; }
+    inline LogicFigure& operator[](LogicSquare idx){ return mSquares[idx]; }
+    inline LogicFigure square(LogicSquare x, LogicSquare y){ return mSquares[POS_TO_INDEX(x, y)]; }
+    inline LogicFigure square(LogicSquare index){ return mSquares[index]; }
 };
 
 
@@ -337,14 +338,14 @@ inline bool Logic::storeIfEmpty(LogicBoard *b, LogicIndex f, LogicSquare x, Logi
 // Returns true if the square is occupied
 inline bool Logic::storeIfOccupied(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
 {
-    LogicSquare sq = b->square(x, y);
+    LogicFigure sq = b->square(x, y);
     if( IS_EMPTY(sq) ) {
         return false;
     }
     if( ARE_ENEMIES( f, sq )  ) {
         b->storeAvailableMove( f, POS_TO_INDEX(x, y) );
     }else {
-        b->storeProtectingMove( f, POS_TO_INDEX(x, y) );
+        b->storeProtector( f, sq );
     }
 
     return true;

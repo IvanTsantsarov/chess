@@ -314,6 +314,17 @@ ChessSquare *ChessBoard::squareByAbbr(const QString &abbr)
     return mSquaresAbbr[abbr];
 }
 
+ChessFigure *ChessBoard::figure(int index){
+    bool isBlack = false;
+
+    if( index > CHESS_FIGURES_TEAM_COUNT ) {
+        isBlack = true;
+        index -= CHESS_FIGURES_TEAM_COUNT;
+    }
+
+    return mFigures[isBlack][index];
+}
+
 ChessFigure * ChessBoard::move(ChessFigure *f, ChessSquare *toSquare, bool isRecord )
 {
     ChessFigure* targetFigure = nullptr;

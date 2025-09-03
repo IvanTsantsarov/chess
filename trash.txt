@@ -241,3 +241,51 @@ int FigureRook::updateAvailablePositions(bool showOnTheBoard)
     return mAvailablePositions.count();
 }
 
+
+
+
+void ChessFigure::availablePositionsIncremental(ChessPositions &positions, int dx, int dy)
+{
+    int x = square()->x() + dx;
+    int y = square()->y() + dy;
+    ChessSquare* s = mBoard->squareByIndex(x, y);
+
+    while(s) {
+
+        if( s->isEmpty() ) {
+            positions.append(s);
+
+        }else {
+            if( s->figure()->isEnemy(this) ) {
+                positions.append(s);
+            }
+            break;
+        }
+
+        x += dx;
+        y += dy;
+        s = mBoard->squareByIndex(x, y);
+    }
+}
+
+void availablePositionsIncremental(ChessPositions& positions, int dx, int dy);
+void availableDiagonals(ChessPositions& positions);
+void availableStraights(ChessPositions& positions);
+
+
+void ChessFigure::availableDiagonals(ChessPositions &positions)
+{
+    availablePositionsIncremental(positions, -1, -1);
+    availablePositionsIncremental(positions, -1, +1);
+    availablePositionsIncremental(positions, +1, +1);
+    availablePositionsIncremental(positions, +1, -1);
+}
+
+void ChessFigure::availableStraights(ChessPositions &positions)
+{
+    availablePositionsIncremental(positions, -1, 0);
+    availablePositionsIncremental(positions, +1, 0);
+    availablePositionsIncremental(positions, 0, +1);
+    availablePositionsIncremental(positions, 0, -1);
+}
+

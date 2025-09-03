@@ -87,6 +87,7 @@ public:
     QColor groundColor(){ return mColorGr; }
     QColor selColor(){ return mColorSel; }
 
+    ChessFigure* figure(int index);
     ChessFigure* figure(bool isBlack, int index){ return mFigures[isBlack][index]; }
     inline ChessFigure* figure(const QString& abbr){ return mFiguresAbbr[abbr]; }
     ChessFigure* selectRandomFigure(bool withBlacks);
