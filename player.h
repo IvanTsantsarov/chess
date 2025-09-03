@@ -132,6 +132,7 @@ class Player : public QObject
         NoMove = 2
     };
 
+    bool escape(ChessFigure* fig);
     StrategyAnswer strategy(bool isBlack, ChessFigure** figOut, ChessSquare** sqOut );
 
 public:

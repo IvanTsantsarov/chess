@@ -13,6 +13,23 @@ Logic::~Logic()
 }
 
 
+bool LogicBoard::isAvailableMove(bool isBlack, const LogicIndex sqIndex)
+{
+    int startFigure = isBlack ? CHESS_FIGURES_TEAM_COUNT : 0;
+    int endFigure = isBlack ? 2*CHESS_FIGURES_TEAM_COUNT-1 : CHESS_FIGURES_TEAM_COUNT-1;
+
+    for( auto fi = startFigure; fi < endFigure; fi ++) {
+        auto count = availableMovesCount(static_cast<LogicIndex>(fi));
+        for( auto mi = 0; mi < count; mi ++) {
+            if( mAvailableMoves[mi] == sqIndex ) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
 LogicBoard::LogicBoard()
 {
     clear();
@@ -70,7 +87,7 @@ void Logic::gatherIncrement(LogicBoard *b, LogicIndex f, int x, int y, int dx, i
             break;
         }
 
-        if( !storeIfEmptyOrEnemy(b, f, x, y) ) {
+        if( !storeIfEmptyOrOccupied(b, f, x, y) ) {
             break;
         }
     }
@@ -103,38 +120,38 @@ void Logic::gatherKing(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y
 {
     // left side of the king
     if( x > 0 ) {
-        storeIfEmptyOrEnemy(b, f, x - 1, y);
+        storeIfEmptyOrOccupied(b, f, x - 1, y);
 
         if( y > 0 ) {
-            storeIfEmptyOrEnemy(b, f, x - 1, y - 1);
+            storeIfEmptyOrOccupied(b, f, x - 1, y - 1);
         }
 
         if( y < (CHESS_SIDE_SQUARES-1)) {
-            storeIfEmptyOrEnemy(b, f, x - 1, y + 1);
+            storeIfEmptyOrOccupied(b, f, x - 1, y + 1);
         }
     }
 
     // right side of the king
     if( x < (CHESS_SIDE_SQUARES-1)) {
-        storeIfEmptyOrEnemy(b, f, x + 1, y);
+        storeIfEmptyOrOccupied(b, f, x + 1, y);
 
         if( y > 0 ) {
-            storeIfEmptyOrEnemy(b, f, x + 1, y - 1);
+            storeIfEmptyOrOccupied(b, f, x + 1, y - 1);
         }
 
         if( y < (CHESS_SIDE_SQUARES-1)) {
-            storeIfEmptyOrEnemy(b, f, x + 1, y + 1);
+            storeIfEmptyOrOccupied(b, f, x + 1, y + 1);
         }
     }
 
     // down side
     if( y > 0 ) {
-        storeIfEmptyOrEnemy(b, f, x , y - 1);
+        storeIfEmptyOrOccupied(b, f, x , y - 1);
     }
 
     // up side
     if( y < (CHESS_SIDE_SQUARES-1)) {
-        storeIfEmptyOrEnemy(b, f, x , y + 1);
+        storeIfEmptyOrOccupied(b, f, x , y + 1);
     }
 }
 
@@ -154,11 +171,11 @@ void Logic::gatherKnight(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare
     // left side of the knight
     if( x > 1 ) {
         if( y > 0 ) {
-            storeIfEmptyOrEnemy(b, f, x - 2, y - 1);
+            storeIfEmptyOrOccupied(b, f, x - 2, y - 1);
         }
 
         if( y < (CHESS_SIDE_SQUARES-1)) {
-            storeIfEmptyOrEnemy(b, f, x - 2, y + 1);
+            storeIfEmptyOrOccupied(b, f, x - 2, y + 1);
         }
     }
 
@@ -166,33 +183,33 @@ void Logic::gatherKnight(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare
     if( x < (CHESS_SIDE_SQUARES-2)) {
 
         if( y > 0 ) {
-            storeIfEmptyOrEnemy(b, f, x + 2, y - 1);
+            storeIfEmptyOrOccupied(b, f, x + 2, y - 1);
         }
 
         if( y < (CHESS_SIDE_SQUARES-1)) {
-            storeIfEmptyOrEnemy(b, f, x + 2, y + 1);
+            storeIfEmptyOrOccupied(b, f, x + 2, y + 1);
         }
     }
 
     // down side of the knight
     if( y > 1 ) {
         if( x > 0 ) {
-            storeIfEmptyOrEnemy(b, f, x - 1, y - 2);
+            storeIfEmptyOrOccupied(b, f, x - 1, y - 2);
         }
 
         if( x < (CHESS_SIDE_SQUARES-1)) {
-            storeIfEmptyOrEnemy(b, f, x + 1, y - 2);
+            storeIfEmptyOrOccupied(b, f, x + 1, y - 2);
         }
     }
 
     // up side of the knight
     if( y < (CHESS_SIDE_SQUARES-2)) {
         if( x > 0 ) {
-            storeIfEmptyOrEnemy(b, f, x - 1, y + 2);
+            storeIfEmptyOrOccupied(b, f, x - 1, y + 2);
         }
 
         if( x < (CHESS_SIDE_SQUARES-1)) {
-            storeIfEmptyOrEnemy(b, f, x + 1, y + 2);
+            storeIfEmptyOrOccupied(b, f, x + 1, y + 2);
         }
     }
 }
@@ -234,11 +251,11 @@ void Logic::gatherPawn(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y
     }
 
     if( x ) {
-        storeIfEnemy(b, f, x - 1, y );
+        storeIfOccupied(b, f, x - 1, y );
     }
 
     if (x < (CHESS_SIDE_SQUARES-1) ){
-        storeIfEnemy(b, f, x + 1, y);
+        storeIfOccupied(b, f, x + 1, y);
     }
 }
 

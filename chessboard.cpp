@@ -129,7 +129,7 @@ void ChessBoard::updateAvailableMoves()
     LogicFigures figArray;
     for( LogicIndex i = WRL; i <= BP8; i = static_cast<LogicIndex>(i + 1) ) {
         bool isBlack = i & FLAG_BLACK;
-        ChessFigure* f = mFigures[static_cast<int>(isBlack) ][i & ~FLAG_BLACK];
+        ChessFigure* f = mFigures[static_cast<int>(isBlack)][i & ~FLAG_BLACK];
         if( !f->playing() ) {
             continue;
         }
@@ -138,6 +138,19 @@ void ChessBoard::updateAvailableMoves()
     }
 
     mLogic->gatherBoardPosibleMoves(mLogicBoard, &figArray);
+
+
+    for( auto ti = 0; ti < CHESS_TEAMS; ti ++ ) {
+        for( auto fi = 0; fi < CHESS_FIGURES_TEAM_COUNT; fi ++ ) {
+            ChessFigure* fig = figure(ti, fi);
+            if( !fig->playing() ) {
+                continue;
+            }
+            fig->updateAvailablePositions();
+        }
+
+    }
+
 }
 
 int ChessBoard::availableFiguresCount(bool isBlack)
@@ -408,7 +421,7 @@ void ChessBoard::onFigurePick(DraggableRect *dr, QPointF pos)
         return;
     }
 
-    mActiveFigure->updateAvailablePositions();
+    mActiveFigure->availablePositionsChangeStatus();
     mActiveFigure->square()->setStatusFigure();
     mActiveFigure->zUp();
     mIsBlink = true;
@@ -449,7 +462,7 @@ void ChessBoard::onFigureDrop(DraggableRect *dr, QPointF pos)
 
     mActiveFigure->zUp(false);
 
-    mActiveFigure->square()->clearStatus();
+    mActiveFigure->clearAvailabePositionsStatus();
 
     if( mActiveFigureAvailableSquare ) {
         mActiveFigureAvailableSquare->clearDropFlag();
@@ -464,7 +477,6 @@ void ChessBoard::onFigureDrop(DraggableRect *dr, QPointF pos)
         mIsWaitPlayerToMove = false;
     }
 
-    mActiveFigure->clearAvailabePositions();
     mActiveFigure = nullptr;
 
     // qDebug() << "Figure drop:" << f->abbr() << pos;

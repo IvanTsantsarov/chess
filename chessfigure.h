@@ -33,8 +33,6 @@ protected:
     void availableStraights(ChessPositions& positions);
     ChessPositions mAvailablePositions;
 
-    void availablePositionsChangeStatus();
-
 public:
     ChessFigure(ChessBoard *b, FigureRole r, QChar imageLetter, bool isW, int i = 0 );
     void update();
@@ -50,14 +48,15 @@ public:
     inline bool isEnemy( ChessFigure* f){ return f->mIsBlack != mIsBlack; }
 
     // virtual int updateAvailablePositions(bool showOnTheBoard = true) = 0;
-    int updateAvailablePositions(bool showOnTheBoard = true);
-    void clearAvailabePositions();
-
+    int updateAvailablePositions();
+    void clearAvailabePositionsStatus();
+    void availablePositionsChangeStatus();
 
     inline bool hasAvailablePositions(){return mAvailablePositions.length() > 0; }
     ChessSquare* closestAvailableSquare(ChessSquare* toSquare);
     ChessSquare* closestAvailableSquare(const QPointF &toPoint);
     ChessSquare* randomAvailablePosition();
+
 
 
     inline bool isOnAvailablePositionsList(ChessSquare* toSquare) {

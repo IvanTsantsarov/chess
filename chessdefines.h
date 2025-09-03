@@ -27,6 +27,14 @@
 #define Z_FIGURE 70
 #define Z_FIGURE_UP 80
 
+
+enum struct ChessColor : int {
+    White = 0,
+    Black = 1
+};
+
+
+
 typedef enum FigureRole{
     King = 0,
     Queen = 1,

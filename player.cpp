@@ -18,7 +18,7 @@ ChessFigure *Player::move(MoveType type, bool isBlack, bool isAnimated)
         case Random:
             do {
                 selFigure = mBoard->selectRandomFigure(isBlack);
-            }while(!selFigure->updateAvailablePositions(false) );
+            }while( !selFigure->hasAvailablePositions() );
 
             selSquare = selFigure->randomAvailablePosition();
             break;
@@ -50,6 +50,8 @@ ChessFigure *Player::move(MoveType type, bool isBlack, bool isAnimated)
 
     return targetHit;
 }
+
+
 
 Hits Player::gatherPossibleHits(bool isBlack)
 {
@@ -86,6 +88,11 @@ bool Player::isCheckmate(bool isBlack)
 {
 
     return false;
+}
+
+bool Player::escape(ChessFigure *fig)
+{
+
 }
 
 Player::ThreatsMap Player::gatherSafeSquares(ChessFigure* fig )
@@ -186,7 +193,7 @@ Player::StrategyAnswer Player::strategy(bool isBlack, ChessFigure **figOut, Ches
         ThreatsMap map = gatherSafeSquares(king);
         QList<ChessSquare*> freeSquares = map.freeSquares();
 
-        // try to hit checker
+        // try to hit the threatener
         if( threads.checksCount() == 1 ) {
             Hits::Hit hitOnThreat = hits.hitOn(threads.check().figure);
             if( hitOnThreat.isValid() ) {

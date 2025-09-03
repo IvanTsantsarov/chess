@@ -1,29 +1,243 @@
-switch (mType) {
-case Type::King: break;
-case Type::Queen: break;
-case Type::Rook: break;
-case Type::Bishop: break;
-case Type::Knight: break;
-case Type::Pawn: break;
+int updateAvailablePositions(bool showOnTheBoard = true);
+
+int FigureBishop::updateAvailablePositions(bool showOnTheBoard)
+{
+    mAvailablePositions.clear();
+    availableDiagonals(mAvailablePositions);
+
+    if( showOnTheBoard ) {
+        availablePositionsChangeStatus();
+    }
+
+    return mAvailablePositions.count();
 }
+
+int FigureKing::updateAvailablePositions(bool showOnTheBoard)
+{
+    mAvailablePositions.clear();
+
+    ChessSquare* s = square()->uleft();
+    if( s && s->available(this) ) {
+        mAvailablePositions.append(s);
+    }
+
+    s = square()->uright();
+    if( s && s->available(this) ) {
+        mAvailablePositions.append(s);
+    }
+
+    s = square()->dleft();
+    if( s && s->available(this) ) {
+        mAvailablePositions.append(s);
+    }
+
+    s = square()->dright();
+    if( s && s->available(this) ) {
+        mAvailablePositions.append(s);
+    }
+
+    s = square()->up();
+    if( s && s->available(this) ) {
+        mAvailablePositions.append(s);
+    }
+
+    s = square()->down();
+    if( s && s->available(this) ) {
+        mAvailablePositions.append(s);
+    }
+
+    s = square()->left();
+    if( s && s->available(this) ) {
+        mAvailablePositions.append(s);
+    }
+
+    s = square()->right();
+    if( s && s->available(this) ) {
+        mAvailablePositions.append(s);
+    }
+
+    if( showOnTheBoard ) {
+        availablePositionsChangeStatus();
+    }
+
+    return mAvailablePositions.count();
+}
+
 
 /*
-ChessSquare* currentSquare = pointToSquare(dr->center());
-if( !currentSquare ) {
-    clearAvailableSquare();
-    return;
-}
+int FigureKnight::updateAvailablePositions(bool showOnTheBoard)
+{
+    mAvailablePositions.clear();
+    ChessSquare *s = nullptr;
+    ChessSquare *sjmp = nullptr;
 
-ChessSquare* newAvailableSquare = mActiveFigure->closestAvailableSquare(pos);
+    // check up
+    s = square()->up();
+    if( s ) {
+        s = s->up();
+        if( s ) {
 
-if( mActiveFigureAvailableSquare ) {
-    if( mActiveFigureAvailableSquare != newAvailableSquare ) {
-        mActiveFigureAvailableSquare->clearStatus();
+            sjmp = s->left();
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
+            }
+
+            sjmp = s->right();
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
+            }
+        }
     }
+
+    // check down
+    s = square()->down();
+    if( s ) {
+        s = s->down();
+        if( s ) {
+
+            sjmp = s->left();
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
+            }
+
+            sjmp = s->right();
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
+            }
+        }
+    }
+
+
+    // check left
+    s = square()->left();
+    if( s ) {
+        s = s->left();
+        if( s ) {
+            sjmp = s->up();
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
+            }
+
+            sjmp = s->down();
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
+            }
+        }
+    }
+
+    // check left
+    s = square()->right();
+    if( s ) {
+        s = s->right();
+        if( s ) {
+
+            sjmp = s->up();
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
+            }
+
+            sjmp = s->down();
+            if( sjmp && sjmp->available(this) ) {
+                mAvailablePositions.append(sjmp);
+            }
+        }
+    }
+
+    if( showOnTheBoard ) {
+        availablePositionsChangeStatus();
+    }
+
+    return mAvailablePositions.count();
 }
 
-if( newAvailableSquare ) {
-    newAvailableSquare->desideStatus(mActiveFigure);
-    mActiveFigureAvailableSquare = newAvailableSquare;
+
+
+
+
+/*
+int FigurePawn::updateAvailablePositions(bool showOnTheBoard)
+{
+    mAvailablePositions.clear();
+    ChessSquare *s = nullptr;
+
+    if( isWhite() ) {
+        s = square()->uleft();
+        if( s && s->attackable(this) ) {
+            mAvailablePositions.append(s);
+        }
+
+        s = square()->uright();
+        if( s && s->attackable(this) ) {
+            mAvailablePositions.append(s);
+        }
+
+        s = square()->up();
+        if( s && s->isEmpty() ) {
+            mAvailablePositions.append(s);
+
+            if( square()->y() == 6) {
+                s = s->up();
+                if( s->isEmpty() ) {
+                    mAvailablePositions.append(s);
+                }
+            }
+        }
+
+    }else{
+        s = square()->dleft();
+        if( s && s->attackable(this) ) {
+            mAvailablePositions.append(s);
+        }
+
+        s = square()->dright();
+        if( s && s->attackable(this) ) {
+            mAvailablePositions.append(s);
+        }
+
+        s = square()->down();
+        if( s && s->isEmpty() ) {
+            mAvailablePositions.append(s);
+
+            if( square()->y() == 1) {
+                s = s->down();
+                if( s->isEmpty() ) {
+                    mAvailablePositions.append(s);
+                }
+            }
+        }
+    }
+
+    if( showOnTheBoard ){
+        availablePositionsChangeStatus();
+    }
+
+    return mAvailablePositions.count();
+}
+
+
+int FigureQueen::updateAvailablePositions(bool showOnTheBoard)
+{
+    mAvailablePositions.clear();
+    availableDiagonals(mAvailablePositions);
+    availableStraights(mAvailablePositions);
+    if( showOnTheBoard ) {
+        availablePositionsChangeStatus();
+    }
+
+    return mAvailablePositions.count();
 }
 */
+
+
+int FigureRook::updateAvailablePositions(bool showOnTheBoard)
+{
+    mAvailablePositions.clear();
+    availableStraights(mAvailablePositions);
+
+    if( showOnTheBoard ) {
+        availablePositionsChangeStatus();
+    }
+
+    return mAvailablePositions.count();
+}
+

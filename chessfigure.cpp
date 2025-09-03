@@ -125,8 +125,12 @@ bool ChessFigure::back()
     return true;
 }
 
-int ChessFigure::updateAvailablePositions(bool showOnTheBoard)
+int ChessFigure::updateAvailablePositions()
 {
+    if( !playing() ) {
+        return 0;
+    }
+
     LogicBoard* logicBoard = board()->logicBoard();
     int count = logicBoard->availableMovesCount(mId);
     mAvailablePositions.clear();
@@ -140,10 +144,6 @@ int ChessFigure::updateAvailablePositions(bool showOnTheBoard)
         mAvailablePositions.append(s);
     }
 
-    if( showOnTheBoard ) {
-        availablePositionsChangeStatus();
-    }
-
     return mAvailablePositions.count();
 }
 
@@ -154,13 +154,15 @@ void ChessFigure::availablePositionsChangeStatus()
     }
 }
 
-void ChessFigure::clearAvailabePositions()
+void ChessFigure::clearAvailabePositionsStatus()
 {
     foreach(ChessSquare* s, mAvailablePositions) {
         s->clearStatus();
     }
 
-    mAvailablePositions.clear();
+    if( mSquare ) {
+        mSquare->clearStatus();
+    }
 }
 
 ChessSquare *ChessFigure::closestAvailableSquare(ChessSquare *toSquare)

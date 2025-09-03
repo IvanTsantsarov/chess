@@ -76,7 +76,7 @@ typedef enum LogicIndex {
     BP6 = 0x1D,
     BP7 = 0x1E,
     BP8 = 0x1F
-} LogicRole;
+} LogicFigure;
 
 typedef enum PossibleMovesIndexEnum {
     WRL_INDEX = 0x0,
@@ -203,13 +203,13 @@ struct LogicFigures {
 
         // nobbles
         for( auto x = 0; x < CHESS_SIDE_SQUARES;  x++) {
-            settle(x, 0, static_cast<LogicIndex>(x + LogicIndex::WRL) );
-            settle(x, 6, static_cast<LogicIndex>(x + LogicIndex::BRL) );
+            settle(x, 0, static_cast<LogicIndex>(x + LogicFigure::WRL) );
+            settle(x, 6, static_cast<LogicIndex>(x + LogicFigure::BRL) );
         }
         // pawns
         for( auto x = 0; x < CHESS_SIDE_SQUARES;  x++) {
-            settle(x, 1, static_cast<LogicIndex>(x + LogicRole::WP1) );
-            settle(x, 6, static_cast<LogicIndex>(x + LogicRole::BP1) );
+            settle(x, 1, static_cast<LogicIndex>(x + LogicFigure::WP1) );
+            settle(x, 6, static_cast<LogicIndex>(x + LogicFigure::BP1) );
         }
     }
 
@@ -217,8 +217,8 @@ struct LogicFigures {
         mFigures[idx] = POS_TO_INDEX(x, y) | (isPlaying ? FLAG_PLAYING : 0x0);
     }
 
-    inline void exit(LogicRole role) {
-        mFigures[role] &= ~FLAG_PLAYING;
+    inline void exit(LogicFigure fig) {
+        mFigures[fig] &= ~FLAG_PLAYING;
     }
 };
 
@@ -228,8 +228,12 @@ class ChessFigure;
 
 struct LogicBoard {
     LogicSquare mSquares[CHESS_ALL_SQUARES];
+
     LogicSquare mAvailableMoves[POSSIBLE_MOVES_ALL] = {0};
     LogicSquare mAvailableMovesCount[CHESS_FIGURES_COUNT] = {0};
+
+    LogicSquare mProtectingMoves[POSSIBLE_MOVES_ALL] = {0};
+    LogicSquare mProtectingMovesCount[CHESS_FIGURES_COUNT] = {0};
 
     void clearAvailableMoves() {
         for( auto i = 0; i < POSSIBLE_MOVES_ALL; i ++ ) {
@@ -241,9 +245,9 @@ struct LogicBoard {
         }
     }
 
-    inline void storeAvailableMove(LogicIndex fig, LogicSquare sq, bool isEnemy = false){
+    inline void storeAvailableMove(LogicIndex fig, LogicSquare sq){
         int count = mAvailableMovesCount[fig];
-        mAvailableMoves[PossibleMovesIndicesArray[fig] + count] = sq | (isEnemy ? FLAG_ENEMY : 0);
+        mAvailableMoves[PossibleMovesIndicesArray[fig] + count] = sq;
         mAvailableMovesCount[fig]++;
     }
 
@@ -254,6 +258,24 @@ struct LogicBoard {
     inline LogicSquare availableMove(LogicIndex fig, LogicIndex idx) {
         return mAvailableMoves[PossibleMovesIndicesArray[fig] + idx];
     }
+
+    bool isAvailableMove(bool isBlack, const LogicIndex sqIndex);
+
+    inline void storeProtectingMove(LogicIndex fig, LogicSquare sq){
+        int count = mProtectingMovesCount[fig];
+        mProtectingMoves[PossibleMovesIndicesArray[fig] + count] = sq;
+        mProtectingMovesCount[fig]++;
+    }
+
+    inline int protectingMovesCount(LogicIndex fig) {
+        return mProtectingMovesCount[fig];
+    }
+
+    inline LogicSquare protectingMove(LogicIndex fig, LogicIndex idx) {
+        return mProtectingMoves[PossibleMovesIndicesArray[fig] + idx];
+    }
+
+    bool isProtectingMove(bool isBlack, const LogicIndex sqIndex);
 
 
     LogicBoard();
@@ -279,8 +301,8 @@ class Logic
     void gatherStraits(LogicBoard* b, LogicIndex f, LogicSquare x , LogicSquare y);
 
     bool storeIfEmpty(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y);
-    void storeIfEnemy(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y);
-    bool storeIfEmptyOrEnemy(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y);
+    bool storeIfOccupied(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y);
+    bool storeIfEmptyOrOccupied(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y);
 
 public:
 
@@ -312,23 +334,27 @@ inline bool Logic::storeIfEmpty(LogicBoard *b, LogicIndex f, LogicSquare x, Logi
     return false;
 }
 
-inline void Logic::storeIfEnemy(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
+// Returns true if the square is occupied
+inline bool Logic::storeIfOccupied(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
 {
     LogicSquare sq = b->square(x, y);
-    if( IS_PLAYING(sq) && ARE_ENEMIES( f, sq ) ) {
-        b->storeAvailableMove( f, POS_TO_INDEX(x, y) );
+    if( IS_EMPTY(sq) ) {
+        return false;
     }
+    if( ARE_ENEMIES( f, sq )  ) {
+        b->storeAvailableMove( f, POS_TO_INDEX(x, y) );
+    }else {
+        b->storeProtectingMove( f, POS_TO_INDEX(x, y) );
+    }
+
+    return true;
 }
 
 // Returns false when shoul not continue in this direction,
 // or when the square is not empty
-inline bool Logic::storeIfEmptyOrEnemy(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
+inline bool Logic::storeIfEmptyOrOccupied(LogicBoard *b, LogicIndex f, LogicSquare x, LogicSquare y)
 {
-    LogicSquare sq = b->square(x, y);
-    if( IS_PLAYING(sq) ) {
-        if( ARE_ENEMIES( f, sq ) ) {
-            b->storeAvailableMove( f, POS_TO_INDEX(x, y) );
-        }
+    if( storeIfOccupied(b, f, x, y)) {
         return false;
     }
 
